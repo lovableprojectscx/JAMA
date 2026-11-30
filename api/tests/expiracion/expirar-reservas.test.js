@@ -55,7 +55,7 @@ describe('ExpirarReservas con reloj inyectable', () => {
     assert.equal(codigo.estado, EstadoCodigo.RESERVADO);
   });
 
-  test('pasado 30 minutos y 1 segundo, expira y libera el stock', async () => {
+  test('pasado 30 minutos y 1 segundo, expira sin alterar stock (stock solo se descuenta al pagar, RF05)', async () => {
     const reloj = new RelojFijo(new Date('2026-10-20T18:00:00.000Z'));
     const codigo = CodigoCanje.reservar({ id: 'c-1', codigo: 'K7P2', ofertaId: 'of-1', negocioId: 'n-1' }, reloj.ahora());
     const codigos = new CodigosEnMemoria([codigo]);
@@ -72,7 +72,7 @@ describe('ExpirarReservas con reloj inyectable', () => {
 
     assert.equal(expirados, 1);
     assert.equal(codigo.estado, EstadoCodigo.EXPIRADO);
-    assert.deepEqual(reservaDeStock.liberadas, ['of-1']);
+    assert.deepEqual(reservaDeStock.liberadas, []);
   });
 
   test('no toca códigos que ya no están RESERVADO', async () => {

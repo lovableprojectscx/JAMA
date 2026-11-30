@@ -7,6 +7,10 @@ export class ReservaDeStockConOfertas extends ReservaDeStock {
     this.apiOfertas = apiOfertas;
   }
 
+  async verificarDisponibilidad(ofertaId, tx, ahora) {
+    return this.apiOfertas.verificarDisponibilidad(ofertaId, tx, ahora);
+  }
+
   async reservar(ofertaId, tx, ahora) {
     return this.apiOfertas.reservarUnidad(ofertaId, tx, ahora);
   }

@@ -1,6 +1,7 @@
-import { useEffect, useState, useCallback } from 'react';
-import { Edit3, RotateCcw, Clock, X, Calendar, ShoppingBag } from 'lucide-react';
-import { obtenerMisOfertasDeHoy, obtenerTodasMisOfertas, cambiarEstadoOferta, editarOferta } from '../api.js';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { Edit3, RotateCcw, Clock, X, Calendar, ShoppingBag, Camera, Trash2 } from 'lucide-react';
+import { obtenerMisOfertasDeHoy, obtenerTodasMisOfertas, cambiarEstadoOferta, editarOferta, subirFoto } from '../api.js';
+import { hhmmAFechaHoyIso, isoAHhmm, opcionesHoraLimiteHoy, presetsRecojoHoy } from '../horarios.js';
 
 function formatearPrecio(valor) {
   return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(valor);
@@ -16,17 +17,8 @@ function formatearFecha(fechaIso) {
   return new Date(fechaIso).toLocaleDateString('es-PE', { day: '2-digit', month: 'short' });
 }
 
-function aDatetimeLocal(fechaIso) {
-  if (!fechaIso) return '';
-  const d = new Date(fechaIso);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n) => String(n).padStart(2, '0');
-  const anio = d.getFullYear();
-  const mes = pad(d.getMonth() + 1);
-  const dia = pad(d.getDate());
-  const hh = pad(d.getHours());
-  const mm = pad(d.getMinutes());
-  return `${anio}-${mes}-${dia}T${hh}:${mm}`;
+function mensajeAmigable(mensaje) {
+  return mensaje?.replace(/^RN-\d+:\s*/, '') ?? 'No se pudo completar la operación.';
 }
 
 const PUEDE_CAMBIAR_ESTADO = new Set(['ACTIVA', 'PAUSADA']);
@@ -45,13 +37,36 @@ export default function MisOfertasPantalla({ token, onRepublicar, onVerImpacto }
   const [datosEdit, setDatosEdit] = useState({
     titulo: '',
     descripcion: '',
+    fotoUrl: '',
     precioCarta: '',
     precioOferta: '',
     stock: '',
     horaLimite: '',
   });
+  const [previewFotoEdit, setPreviewFotoEdit] = useState(null);
+  const [subiendoFotoEdit, setSubiendoFotoEdit] = useState(false);
+  const [errorFotoEdit, setErrorFotoEdit] = useState(null);
+  const previewFotoEditRef = useRef(null);
   const [guardandoEdit, setGuardandoEdit] = useState(false);
   const [errorEdit, setErrorEdit] = useState(null);
+
+  const opcionesLimiteEdit = useMemo(
+    () => opcionesHoraLimiteHoy(new Date(), datosEdit.horaLimite),
+    [datosEdit.horaLimite]
+  );
+  const chipsRecojoEdit = useMemo(() => presetsRecojoHoy(), []);
+
+  useEffect(() => {
+    previewFotoEditRef.current = previewFotoEdit;
+  }, [previewFotoEdit]);
+
+  useEffect(() => {
+    return () => {
+      if (previewFotoEditRef.current && previewFotoEditRef.current.startsWith('blob:')) {
+        URL.revokeObjectURL(previewFotoEditRef.current);
+      }
+    };
+  }, []);
 
   const cargarOfertas = useCallback(async () => {
     setCargando(true);
@@ -89,22 +104,72 @@ export default function MisOfertasPantalla({ token, onRepublicar, onVerImpacto }
     }
   }
 
+  function limpiarPreviewFotoEdit() {
+    if (previewFotoEdit && previewFotoEdit.startsWith('blob:')) {
+      URL.revokeObjectURL(previewFotoEdit);
+    }
+    setPreviewFotoEdit(null);
+  }
+
   function abrirEdicion(oferta) {
     setErrorEdit(null);
+    setErrorFotoEdit(null);
+    limpiarPreviewFotoEdit();
     setOfertaEditando(oferta);
+    const horaActual = isoAHhmm(oferta.horaLimite);
+    const opciones = opcionesHoraLimiteHoy(new Date(), horaActual);
+    const horaInicial = opciones.includes(horaActual) ? horaActual : opciones[0];
     setDatosEdit({
       titulo: oferta.titulo || '',
       descripcion: oferta.descripcion || '',
+      fotoUrl: oferta.fotoUrl || '',
       precioCarta: oferta.precioCarta || '',
       precioOferta: oferta.precioOferta || '',
       stock: oferta.stock ?? '',
-      horaLimite: aDatetimeLocal(oferta.horaLimite),
+      horaLimite: horaInicial,
     });
+    if (oferta.fotoUrl) {
+      setPreviewFotoEdit(oferta.fotoUrl);
+    }
   }
 
   function cerrarEdicion() {
+    limpiarPreviewFotoEdit();
     setOfertaEditando(null);
     setErrorEdit(null);
+    setErrorFotoEdit(null);
+    setSubiendoFotoEdit(false);
+  }
+
+  async function handleSeleccionarFotoEdit(evento) {
+    const archivo = evento.target.files?.[0];
+    evento.target.value = '';
+    if (!archivo) return;
+
+    const fotoAnterior = datosEdit.fotoUrl;
+    limpiarPreviewFotoEdit();
+    setPreviewFotoEdit(URL.createObjectURL(archivo));
+    setErrorFotoEdit(null);
+    setSubiendoFotoEdit(true);
+
+    try {
+      const { fotoUrl } = await subirFoto(token, archivo);
+      setDatosEdit((prev) => ({ ...prev, fotoUrl }));
+    } catch (err) {
+      setErrorFotoEdit(mensajeAmigable(err.message));
+      limpiarPreviewFotoEdit();
+      if (fotoAnterior) {
+        setPreviewFotoEdit(fotoAnterior);
+      }
+    } finally {
+      setSubiendoFotoEdit(false);
+    }
+  }
+
+  function handleQuitarFotoEdit() {
+    limpiarPreviewFotoEdit();
+    setErrorFotoEdit(null);
+    setDatosEdit((prev) => ({ ...prev, fotoUrl: '' }));
   }
 
   async function handleGuardarEdicion(e) {
@@ -116,13 +181,14 @@ export default function MisOfertasPantalla({ token, onRepublicar, onVerImpacto }
       const payload = {
         titulo: datosEdit.titulo.trim(),
         descripcion: datosEdit.descripcion.trim(),
+        fotoUrl: datosEdit.fotoUrl,
         precioCarta: Number(datosEdit.precioCarta),
         precioOferta: Number(datosEdit.precioOferta),
         stock: Number(datosEdit.stock),
       };
 
       if (datosEdit.horaLimite) {
-        payload.horaLimite = new Date(datosEdit.horaLimite).toISOString();
+        payload.horaLimite = hhmmAFechaHoyIso(datosEdit.horaLimite);
       }
 
       const actualizada = await editarOferta(token, ofertaEditando.id, payload);
@@ -134,7 +200,7 @@ export default function MisOfertasPantalla({ token, onRepublicar, onVerImpacto }
       setMensajeExito('¡Oferta actualizada con éxito!');
       setTimeout(() => setMensajeExito(null), 3000);
     } catch (err) {
-      setErrorEdit(err.message || 'No se pudo guardar la edición de la oferta');
+      setErrorEdit(mensajeAmigable(err.message) || 'No se pudo guardar la edición de la oferta');
     } finally {
       setGuardandoEdit(false);
     }
@@ -336,6 +402,42 @@ export default function MisOfertasPantalla({ token, onRepublicar, onVerImpacto }
             {errorEdit && <div className="panel-aviso panel-aviso--error">{errorEdit}</div>}
 
             <form onSubmit={handleGuardarEdicion} className="panel-formulario">
+              {/* Foto de la oferta (RF09 + RN-12) */}
+              <div className="panel-campo">
+                <span className="panel-campo__etiqueta">Foto de la oferta</span>
+                {previewFotoEdit && (
+                  <img className="panel-foto-preview" src={previewFotoEdit} alt="Foto actual de la oferta" />
+                )}
+                <div className="panel-foto-acciones">
+                  <label className="panel-boton panel-boton--secundario panel-foto-btn-subir press">
+                    <Camera size={15} />
+                    <span>{previewFotoEdit ? 'Cambiar foto' : 'Subir foto'}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleSeleccionarFotoEdit}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+                  {previewFotoEdit && (
+                    <button
+                      type="button"
+                      className="panel-boton panel-boton--quitar press"
+                      onClick={handleQuitarFotoEdit}
+                      disabled={subiendoFotoEdit}
+                      title="Quitar foto"
+                    >
+                      <Trash2 size={15} /> Quitar
+                    </button>
+                  )}
+                </div>
+                {subiendoFotoEdit && <span className="panel-foto-estado">Subiendo foto...</span>}
+                {!subiendoFotoEdit && datosEdit.fotoUrl && previewFotoEdit && (
+                  <span className="panel-foto-estado panel-foto-estado--ok">Foto lista ✓</span>
+                )}
+                {errorFotoEdit && <p className="panel-aviso panel-aviso--error">{errorFotoEdit}</p>}
+              </div>
+
               <label className="panel-campo">
                 <span className="panel-campo__etiqueta">Título de la oferta</span>
                 <input
@@ -375,29 +477,45 @@ export default function MisOfertasPantalla({ token, onRepublicar, onVerImpacto }
                 </label>
               </div>
 
-              <div className="panel-fila">
-                <label className="panel-campo">
-                  <span className="panel-campo__etiqueta">Stock disponible</span>
-                  <input
-                    className="panel-campo__input"
-                    type="number"
-                    min="0"
-                    step="1"
-                    required
-                    value={datosEdit.stock}
-                    onChange={(e) => setDatosEdit({ ...datosEdit, stock: e.target.value })}
-                  />
-                </label>
+              <label className="panel-campo">
+                <span className="panel-campo__etiqueta">Stock disponible</span>
+                <input
+                  className="panel-campo__input"
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={datosEdit.stock}
+                  onChange={(e) => setDatosEdit({ ...datosEdit, stock: e.target.value })}
+                />
+              </label>
 
-                <label className="panel-campo">
-                  <span className="panel-campo__etiqueta">Hora límite recojo</span>
-                  <input
-                    className="panel-campo__input"
-                    type="datetime-local"
-                    value={datosEdit.horaLimite}
-                    onChange={(e) => setDatosEdit({ ...datosEdit, horaLimite: e.target.value })}
-                  />
-                </label>
+              <div className="panel-campo">
+                <span className="panel-campo__etiqueta">Recojo límite hoy</span>
+                <div className="panel-chips-rapidos">
+                  {chipsRecojoEdit.map((chip) => (
+                    <button
+                      key={chip.hhmm}
+                      type="button"
+                      className={`panel-chip-opcion ${datosEdit.horaLimite === chip.hhmm ? 'panel-chip-opcion--activo' : ''}`}
+                      onClick={() => setDatosEdit({ ...datosEdit, horaLimite: chip.hhmm })}
+                    >
+                      {chip.etiqueta}
+                    </button>
+                  ))}
+                </div>
+                <select
+                  className="panel-campo__input"
+                  aria-label="Hora límite de recojo hoy"
+                  value={datosEdit.horaLimite}
+                  onChange={(e) => setDatosEdit({ ...datosEdit, horaLimite: e.target.value })}
+                >
+                  {opcionesLimiteEdit.map((h) => (
+                    <option key={h} value={h}>
+                      Hasta hoy {h}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <label className="panel-campo">
@@ -423,10 +541,10 @@ export default function MisOfertasPantalla({ token, onRepublicar, onVerImpacto }
                 <button
                   type="submit"
                   className="panel-boton panel-boton--primario press"
-                  disabled={guardandoEdit}
+                  disabled={guardandoEdit || subiendoFotoEdit}
                   style={{ flex: 1.5 }}
                 >
-                  {guardandoEdit ? 'Guardando...' : 'Guardar cambios'}
+                  {guardandoEdit ? 'Guardando...' : subiendoFotoEdit ? 'Subiendo foto...' : 'Guardar cambios'}
                 </button>
               </div>
             </form>

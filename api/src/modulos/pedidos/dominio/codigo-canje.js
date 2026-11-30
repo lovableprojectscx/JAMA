@@ -61,12 +61,12 @@ export class CodigoCanje {
     this.historial.push({ estado: nuevoEstado, fecha: ahora.toISOString(), actor });
   }
 
-  marcarVendido(ahora) {
-    this.#transicion(EstadoCodigo.VENDIDO, ahora, 'NEGOCIO');
+  marcarVendido(ahora, actor = 'ADMIN') {
+    this.#transicion(EstadoCodigo.VENDIDO, ahora, actor);
   }
 
-  marcarNoConcretado(ahora) {
-    this.#transicion(EstadoCodigo.NO_CONCRETADO, ahora, 'NEGOCIO');
+  marcarNoConcretado(ahora, actor = 'ADMIN') {
+    this.#transicion(EstadoCodigo.NO_CONCRETADO, ahora, actor);
   }
 
   marcarExpirado(ahora) {

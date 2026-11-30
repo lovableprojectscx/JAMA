@@ -8,6 +8,7 @@ import {
   Plus,
   Clock,
   CheckCircle2,
+  Search,
 } from 'lucide-react';
 import {
   listarSolicitudesAdmin,
@@ -25,6 +26,7 @@ export default function AdminPanel({ token, admin, onLogout }) {
   const [solicitudes, setSolicitudes] = useState([]);
   const [pedidos, setPedidos] = useState([]);
   const [filtroPedidos, setFiltroPedidos] = useState('TODOS');
+  const [busquedaCodigo, setBusquedaCodigo] = useState('');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
@@ -132,7 +134,7 @@ export default function AdminPanel({ token, admin, onLogout }) {
   }
 
   async function handleValidarPago(pedido) {
-    if (!window.confirm(`¿Confirmas que recibiste el Yape de S/ ${(pedido.precio || 0).toFixed(2)} para el pedido ${pedido.codigo}?`)) {
+    if (!window.confirm(`¿Confirmas que recibiste el Yape de S/ ${(pedido.precio || 0).toFixed(2)} para el pedido ${pedido.codigo}? Se marcará como VENDIDO y se descontará 1 unidad del stock.`)) {
       return;
     }
     setProcesandoPedidoCodigo(pedido.codigo);
@@ -143,7 +145,7 @@ export default function AdminPanel({ token, admin, onLogout }) {
       );
       setPedidoExitoso((prev) => ({
         ...prev,
-        [pedido.codigo]: '¡Pago validado! Ahora avisa a la tienda por WhatsApp para que entregue el pedido.',
+        [pedido.codigo]: '¡Pago validado y stock descontado! Ahora avisa a la tienda por WhatsApp para que entregue el pedido.',
       }));
     } catch (err) {
       alert(`Error al validar pago: ${err.message}`);
@@ -153,7 +155,7 @@ export default function AdminPanel({ token, admin, onLogout }) {
   }
 
   async function handleCancelarPedido(pedido) {
-    if (!window.confirm(`¿Marcar el pedido ${pedido.codigo} como no pagado / cancelado? Se devolverá la unidad al stock.`)) {
+    if (!window.confirm(`¿Marcar el pedido ${pedido.codigo} como no pagado / cancelado? El stock no se modifica porque solo se descuenta al validar el pago.`)) {
       return;
     }
     setProcesandoPedidoCodigo(pedido.codigo);
@@ -266,10 +268,16 @@ export default function AdminPanel({ token, admin, onLogout }) {
       ? solicitudes.filter((s) => s.estado === 'PENDIENTE' || accionExitosa[s.id])
       : solicitudes.filter((s) => s.estado !== 'PENDIENTE');
 
-  const pedidosFiltrados =
-    filtroPedidos === 'TODOS'
-      ? pedidos
-      : pedidos.filter((p) => p.estado === filtroPedidos);
+  const terminoBusqueda = busquedaCodigo.trim().toLowerCase();
+  const pedidosFiltrados = pedidos.filter((p) => {
+    const coincideEstado = filtroPedidos === 'TODOS' || p.estado === filtroPedidos;
+    if (!coincideEstado) return false;
+    if (!terminoBusqueda) return true;
+    const codigo = String(p.codigo || '').toLowerCase();
+    const negocio = String(p.negocio?.nombre || '').toLowerCase();
+    const oferta = String(p.oferta?.titulo || '').toLowerCase();
+    return codigo.includes(terminoBusqueda) || negocio.includes(terminoBusqueda) || oferta.includes(terminoBusqueda);
+  });
 
   return (
     <div className="admin-app">
@@ -347,6 +355,30 @@ export default function AdminPanel({ token, admin, onLogout }) {
              PESTAÑA PEDIDOS / CANJES CONCIERGE (Cobro Yape y Aviso a Tienda)
              ========================================================================== */
           <div className="admin-seccion-pedidos">
+            <div className="admin-buscador-pedidos">
+              <Search size={17} className="admin-buscador-pedidos__icono" aria-hidden="true" />
+              <input
+                type="text"
+                className="admin-buscador-pedidos__input"
+                placeholder="Buscar por código (ej. 9S4A), comercio u oferta..."
+                aria-label="Buscar pedido por código"
+                autoCapitalize="characters"
+                autoComplete="off"
+                value={busquedaCodigo}
+                onChange={(e) => setBusquedaCodigo(e.target.value)}
+              />
+              {busquedaCodigo && (
+                <button
+                  type="button"
+                  className="admin-buscador-pedidos__limpiar"
+                  onClick={() => setBusquedaCodigo('')}
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+
             <div className="admin-subfiltros">
               <button
                 type="button"

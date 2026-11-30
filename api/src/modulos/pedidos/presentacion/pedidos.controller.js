@@ -94,35 +94,20 @@ export class PedidosController {
       if (error instanceof NoEncontradoError) {
         return res.status(404).json({ error: error.message });
       }
-      if (error instanceof ReglaNegocioError) {
+      if (
+        error instanceof OfertaAgotadaError ||
+        error instanceof OfertaNoVigenteError ||
+        error instanceof ReglaNegocioError
+      ) {
         return res.status(409).json({ error: error.message });
       }
       return next(error);
     }
   }
 
-  async resolver(req, res, next) {
-    try {
-      const { concretado } = req.body ?? {};
-      if (typeof concretado !== 'boolean') {
-        return res.status(400).json({ error: 'concretado debe ser true o false' });
-      }
-
-      const codigoCanje = await this.resolverPedido.ejecutar({
-        codigo: req.params.codigo,
-        negocioId: req.usuario.negocioId,
-        concretado,
-      });
-
-      return res.status(200).json({ codigo: codigoCanje.codigo, estado: codigoCanje.estado });
-    } catch (error) {
-      if (error instanceof NoEncontradoError) {
-        return res.status(404).json({ error: error.message });
-      }
-      if (error instanceof ReglaNegocioError) {
-        return res.status(409).json({ error: error.message });
-      }
-      return next(error);
-    }
+  async resolver(_req, res) {
+    return res.status(403).json({
+      error: 'En el MVP Concierge el cobro y canje de pedidos lo valida exclusivamente JAMA desde /admin.',
+    });
   }
 }

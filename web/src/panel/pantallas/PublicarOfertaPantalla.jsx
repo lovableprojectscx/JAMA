@@ -1,22 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { publicarOferta, subirFoto } from '../api.js';
+import {
+  aMinutos,
+  generarOpcionesHora,
+  hhmmAFechaHoyIso,
+  horaElaboracionPorDefecto,
+  horaLimitePorDefecto,
+  opcionesHoraLimiteHoy,
+  presetsElaboracionHoy,
+  presetsRecojoHoy,
+} from '../horarios.js';
 
 // Los errores de reglas de negocio llegan con un prefijo técnico ("RN-11: ...");
 // se quita para mostrarle al dueño solo el mensaje en español.
 function mensajeAmigable(mensaje) {
   return mensaje?.replace(/^RN-\d+:\s*/, '') ?? 'No pudimos publicar la oferta.';
-}
-
-function obtenerFechaHoyConHora(horas, minutos) {
-  const d = new Date();
-  d.setHours(horas, minutos, 0, 0);
-  const pad = (n) => String(n).padStart(2, '0');
-  const anio = d.getFullYear();
-  const mes = pad(d.getMonth() + 1);
-  const dia = pad(d.getDate());
-  const hh = pad(d.getHours());
-  const mm = pad(d.getMinutes());
-  return `${anio}-${mes}-${dia}T${hh}:${mm}`;
 }
 
 function datosIniciales() {
@@ -27,14 +25,15 @@ function datosIniciales() {
     precioCarta: '',
     precioOferta: '',
     stock: '',
-    horaElaboracion: '',
-    horaLimite: '',
+    horaElaboracion: horaElaboracionPorDefecto(),
+    horaLimite: horaLimitePorDefecto(),
   };
 }
 
 export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPublicada }) {
   const [datos, setDatos] = useState(datosIniciales);
   const [tramos, setTramos] = useState([]);
+  const [mostrarTramos, setMostrarTramos] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
   const [exito, setExito] = useState(false);
@@ -42,6 +41,11 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
   const [subiendoFoto, setSubiendoFoto] = useState(false);
   const [errorFoto, setErrorFoto] = useState(null);
   const previewFotoRef = useRef(null);
+
+  const opcionesElaboracion = useMemo(() => generarOpcionesHora(30), []);
+  const opcionesLimite = useMemo(() => opcionesHoraLimiteHoy(new Date(), datos.horaLimite), [datos.horaLimite]);
+  const chipsElaboracion = useMemo(() => presetsElaboracionHoy(), []);
+  const chipsRecojo = useMemo(() => presetsRecojoHoy(), []);
 
   useEffect(() => {
     previewFotoRef.current = previewFoto;
@@ -57,8 +61,8 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
         precioCarta: ofertaPrellenada.precioCarta || '',
         precioOferta: ofertaPrellenada.precioOferta || '',
         stock: ofertaPrellenada.stock || '',
-        horaElaboracion: obtenerFechaHoyConHora(16, 0),
-        horaLimite: obtenerFechaHoyConHora(20, 0),
+        horaElaboracion: horaElaboracionPorDefecto(),
+        horaLimite: horaLimitePorDefecto(),
       });
       if (ofertaPrellenada.fotoUrl) {
         setPreviewFoto(ofertaPrellenada.fotoUrl);
@@ -70,6 +74,7 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
             descuentoPct: t.descuentoPct,
           }))
         );
+        setMostrarTramos(true);
       }
     }
   }, [ofertaPrellenada]);
@@ -115,7 +120,11 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
   }
 
   function agregarTramo() {
-    setTramos((actuales) => [...actuales, { desde: '', descuentoPct: '' }]);
+    const sugerida =
+      opcionesLimite.find((h) => aMinutos(h) < aMinutos(datos.horaLimite)) ??
+      opcionesLimite[0] ??
+      '19:00';
+    setTramos((actuales) => [...actuales, { desde: sugerida, descuentoPct: '' }]);
   }
 
   function actualizarTramo(indice, campo, valor) {
@@ -126,6 +135,20 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
     setTramos((actuales) => actuales.filter((_, i) => i !== indice));
   }
 
+  function toggleMostrarTramos() {
+    setMostrarTramos((prev) => {
+      const siguiente = !prev;
+      if (siguiente && tramos.length === 0) {
+        const sugerida =
+          opcionesLimite.find((h) => aMinutos(h) < aMinutos(datos.horaLimite)) ??
+          opcionesLimite[0] ??
+          '19:00';
+        setTramos([{ desde: sugerida, descuentoPct: '' }]);
+      }
+      return siguiente;
+    });
+  }
+
   async function handleSubmit(evento) {
     evento.preventDefault();
     setEnviando(true);
@@ -133,6 +156,12 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
     setExito(false);
 
     try {
+      const tramosActivos = mostrarTramos
+        ? tramos
+            .filter((t) => t.desde && t.descuentoPct)
+            .map((t) => ({ desde: t.desde, descuentoPct: Number(t.descuentoPct) }))
+        : [];
+
       await publicarOferta(token, {
         titulo: datos.titulo,
         descripcion: datos.descripcion,
@@ -140,16 +169,15 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
         precioCarta: Number(datos.precioCarta),
         precioOferta: Number(datos.precioOferta),
         stock: Number(datos.stock),
-        horaElaboracion: new Date(datos.horaElaboracion).toISOString(),
-        horaLimite: new Date(datos.horaLimite).toISOString(),
-        tramosPrecio: tramos
-          .filter((t) => t.desde)
-          .map((t) => ({ desde: t.desde, descuentoPct: Number(t.descuentoPct) })),
+        horaElaboracion: hhmmAFechaHoyIso(datos.horaElaboracion),
+        horaLimite: hhmmAFechaHoyIso(datos.horaLimite),
+        tramosPrecio: tramosActivos,
       });
 
       setExito(true);
       setDatos(datosIniciales());
       setTramos([]);
+      setMostrarTramos(false);
       limpiarVistaPreviaFoto();
       if (onPublicada) {
         setTimeout(() => onPublicada(), 1200);
@@ -161,13 +189,18 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
     }
   }
 
+  const precioCartaNum = Number(datos.precioCarta);
+  const precioOfertaNum = Number(datos.precioOferta);
+
   return (
     <div className="panel-pantalla">
       <h1 className="panel-pantalla__titulo">Publicar oferta</h1>
 
       {ofertaPrellenada && (
         <div className="panel-aviso panel-aviso--republicar">
-          <span>🔁 Republicando oferta: <strong>{ofertaPrellenada.titulo}</strong>. Revisa el stock y los horarios para hoy.</span>
+          <span>
+            🔁 Republicando oferta: <strong>{ofertaPrellenada.titulo}</strong>. Revisa el stock y los horarios para hoy.
+          </span>
         </div>
       )}
 
@@ -180,15 +213,17 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
           <input
             className="panel-campo__input"
             required
+            placeholder="Ej. Pack 6 panes de yema artesanales"
             value={datos.titulo}
             onChange={(e) => actualizarCampo('titulo', e.target.value)}
           />
         </label>
 
         <label className="panel-campo">
-          <span className="panel-campo__etiqueta">Descripción</span>
+          <span className="panel-campo__etiqueta">Descripción (opcional)</span>
           <textarea
             className="panel-campo__input panel-campo__input--textarea"
+            placeholder="Ej. Horneados hoy en la tarde, listos para recojo."
             value={datos.descripcion}
             onChange={(e) => actualizarCampo('descripcion', e.target.value)}
           />
@@ -241,7 +276,7 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
         </div>
 
         <label className="panel-campo">
-          <span className="panel-campo__etiqueta">Stock</span>
+          <span className="panel-campo__etiqueta">Stock (raciones disponibles)</span>
           <input
             className="panel-campo__input"
             type="number"
@@ -254,70 +289,146 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
           />
         </label>
 
-        <div className="panel-fila">
-          <label className="panel-campo">
-            <span className="panel-campo__etiqueta">Hora de elaboración</span>
-            <input
-              className="panel-campo__input"
-              type="datetime-local"
-              required
-              value={datos.horaElaboracion}
-              onChange={(e) => actualizarCampo('horaElaboracion', e.target.value)}
-            />
-          </label>
-
-          <label className="panel-campo">
-            <span className="panel-campo__etiqueta">Hora límite de recojo</span>
-            <input
-              className="panel-campo__input"
-              type="datetime-local"
-              required
-              value={datos.horaLimite}
-              onChange={(e) => actualizarCampo('horaLimite', e.target.value)}
-            />
-          </label>
+        {/* Horarios simplificados para HOY (AC05 + RN-03 + RC08) */}
+        <div className="panel-campo">
+          <span className="panel-campo__etiqueta">Elaborado hoy</span>
+          <div className="panel-chips-rapidos">
+            {chipsElaboracion.map((chip) => (
+              <button
+                key={chip.etiqueta}
+                type="button"
+                className={`panel-chip-opcion ${datos.horaElaboracion === chip.hhmm ? 'panel-chip-opcion--activo' : ''}`}
+                onClick={() => actualizarCampo('horaElaboracion', chip.hhmm)}
+              >
+                {chip.etiqueta}
+              </button>
+            ))}
+          </div>
+          <select
+            className="panel-campo__input"
+            aria-label="Hora de elaboración hoy"
+            value={datos.horaElaboracion}
+            onChange={(e) => actualizarCampo('horaElaboracion', e.target.value)}
+          >
+            {opcionesElaboracion.map((h) => (
+              <option key={h} value={h}>
+                Hoy a las {h}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <fieldset className="panel-tramos">
-          <legend className="panel-campo__etiqueta">Precio que baja con la hora (opcional)</legend>
-
-          {tramos.map((tramo, indice) => (
-            <div className="panel-tramos__fila" key={indice}>
-              <input
-                className="panel-campo__input"
-                type="time"
-                aria-label="Desde qué hora"
-                required
-                value={tramo.desde}
-                onChange={(e) => actualizarTramo(indice, 'desde', e.target.value)}
-              />
-              <input
-                className="panel-campo__input"
-                type="number"
-                inputMode="numeric"
-                min="1"
-                max="99"
-                aria-label="Porcentaje de descuento"
-                placeholder="% desc."
-                required
-                value={tramo.descuentoPct}
-                onChange={(e) => actualizarTramo(indice, 'descuentoPct', e.target.value)}
-              />
+        <div className="panel-campo">
+          <span className="panel-campo__etiqueta">Recojo límite hoy</span>
+          <div className="panel-chips-rapidos">
+            {chipsRecojo.map((chip) => (
               <button
+                key={chip.hhmm}
                 type="button"
-                className="panel-boton panel-boton--quitar"
-                onClick={() => quitarTramo(indice)}
-                aria-label="Quitar este tramo"
+                className={`panel-chip-opcion ${datos.horaLimite === chip.hhmm ? 'panel-chip-opcion--activo' : ''}`}
+                onClick={() => actualizarCampo('horaLimite', chip.hhmm)}
               >
-                ✕
+                {chip.etiqueta}
               </button>
-            </div>
-          ))}
+            ))}
+          </div>
+          <select
+            className="panel-campo__input"
+            aria-label="Hora límite de recojo hoy"
+            required
+            value={datos.horaLimite}
+            onChange={(e) => actualizarCampo('horaLimite', e.target.value)}
+          >
+            {opcionesLimite.map((h) => (
+              <option key={h} value={h}>
+                Hasta hoy {h}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          <button type="button" className="panel-boton panel-boton--secundario" onClick={agregarTramo}>
-            + Agregar tramo de precio
+        {/* Tramos de precio opcionales colapsables (RN-11) */}
+        <div className="panel-tramos-contenedor">
+          <button
+            type="button"
+            className="panel-tramos-toggle"
+            aria-expanded={mostrarTramos}
+            onClick={toggleMostrarTramos}
+          >
+            <span>{mostrarTramos ? '▾' : '▸'} ¿Bajar más el precio cerca del cierre? (opcional)</span>
           </button>
-        </fieldset>
+
+          {mostrarTramos && (
+            <fieldset className="panel-tramos">
+              <legend className="panel-campo__etiqueta">Descuento automático por hora</legend>
+
+              {tramos.map((tramo, indice) => {
+                const pct = Number(tramo.descuentoPct);
+                const precioCalculado =
+                  precioCartaNum > 0 && pct >= 1 && pct <= 99
+                    ? Number((precioCartaNum * (1 - pct / 100)).toFixed(2))
+                    : null;
+                const esValido = precioCalculado !== null && (!precioOfertaNum || precioCalculado < precioOfertaNum);
+
+                return (
+                  <div key={indice} className="panel-tramos__bloque">
+                    <div className="panel-tramos__fila">
+                      <select
+                        className="panel-campo__input"
+                        aria-label="Desde qué hora"
+                        required
+                        value={tramo.desde}
+                        onChange={(e) => actualizarTramo(indice, 'desde', e.target.value)}
+                      >
+                        {opcionesLimite.map((h) => (
+                          <option key={h} value={h}>
+                            Desde {h}
+                          </option>
+                        ))}
+                      </select>
+
+                      <input
+                        className="panel-campo__input"
+                        type="number"
+                        inputMode="numeric"
+                        min="1"
+                        max="99"
+                        aria-label="Porcentaje de descuento"
+                        placeholder="% desc."
+                        required
+                        value={tramo.descuentoPct}
+                        onChange={(e) => actualizarTramo(indice, 'descuentoPct', e.target.value)}
+                      />
+
+                      <button
+                        type="button"
+                        className="panel-boton panel-boton--quitar"
+                        onClick={() => quitarTramo(indice)}
+                        aria-label="Quitar este tramo"
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    {precioCalculado !== null && (
+                      <span
+                        className={`panel-tramos__preview ${esValido ? 'panel-tramos__preview--ok' : 'panel-tramos__preview--alerta'}`}
+                      >
+                        {esValido
+                          ? `→ Baja a S/ ${precioCalculado.toFixed(2)} desde las ${tramo.desde}`
+                          : `⚠ S/ ${precioCalculado.toFixed(2)} debe ser menor a tu precio de oferta (S/ ${precioOfertaNum.toFixed(2)})`}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+
+              <button type="button" className="panel-boton panel-boton--secundario" onClick={agregarTramo}>
+                + Agregar otro horario
+              </button>
+            </fieldset>
+          )}
+        </div>
 
         <button type="submit" className="panel-boton panel-boton--primario" disabled={enviando || subiendoFoto}>
           {enviando ? 'Publicando...' : subiendoFoto ? 'Esperando la foto...' : 'Publicar oferta'}

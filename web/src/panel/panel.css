@@ -1753,3 +1753,99 @@
   max-width: 320px;
 }
 
+
+
+/* ==========================================================================
+   Simplificación de Horarios (AC05 / RN-03), Tramos (RN-11) y Foto en Edición (RF09)
+   ========================================================================== */
+.panel-chips-rapidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.panel-chip-opcion {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #d9d5c5;
+  background: var(--blanco);
+  color: var(--azul-marino);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.panel-chip-opcion:hover {
+  border-color: var(--azul-marino);
+}
+
+.panel-chip-opcion--activo {
+  background: var(--azul-marino);
+  border-color: var(--azul-marino);
+  color: var(--blanco);
+}
+
+.panel-tramos-contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel-tramos-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed #d9d5c5;
+  background: #faf8f1;
+  color: var(--azul-marino);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.panel-tramos-toggle:hover {
+  border-color: var(--azul-marino);
+}
+
+.panel-tramos__bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.panel-tramos__preview {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding-left: 4px;
+}
+
+.panel-tramos__preview--ok {
+  color: #2f6b1f;
+}
+
+.panel-tramos__preview--alerta {
+  color: var(--rojo-aviso);
+}
+
+.panel-foto-acciones {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.panel-foto-btn-subir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  min-height: auto;
+  font-size: 13.5px;
+  cursor: pointer;
+}

@@ -6,7 +6,7 @@ export class ExpirarReservas {
     this.reservaDeStock = reservaDeStock;
   }
 
-  /** RN-06/ADR-005: expira las reservas de 30 min o más y devuelve el stock. */
+  /** RN-06/ADR-005/ADR-013: expira solicitudes no pagadas de 30 min o más sin alterar stock. */
   async ejecutar() {
     return this.unidadDeTrabajo.ejecutar(async (tx) => {
       const ahora = this.reloj.ahora();
@@ -14,7 +14,6 @@ export class ExpirarReservas {
 
       for (const codigoCanje of vencidos) {
         codigoCanje.marcarExpirado(ahora);
-        await this.reservaDeStock.liberar(codigoCanje.ofertaId, tx, ahora);
         await this.codigos.guardar(codigoCanje, tx);
       }
 

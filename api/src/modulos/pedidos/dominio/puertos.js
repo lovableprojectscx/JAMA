@@ -33,6 +33,11 @@ export class CodigoCanjeRepository {
 /** Lo que Pedidos necesita de Ofertas, sin conocer su dominio. */
 export class ReservaDeStock {
   // eslint-disable-next-line no-unused-vars
+  async verificarDisponibilidad(ofertaId, tx, ahora) {
+    throw new Error('ReservaDeStock.verificarDisponibilidad() no implementado');
+  }
+
+  // eslint-disable-next-line no-unused-vars
   async reservar(ofertaId, tx, ahora) {
     throw new Error('ReservaDeStock.reservar() no implementado');
   }

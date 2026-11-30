@@ -55,11 +55,11 @@ describe('CodigoCanje.estaVencido', () => {
 });
 
 describe('Máquina de estados RN-07 (solo una salida de RESERVADO)', () => {
-  test('marcarVendido transiciona a VENDIDO', () => {
+  test('marcarVendido transiciona a VENDIDO con actor ADMIN por defecto', () => {
     const codigo = nuevoCodigo();
     codigo.marcarVendido(AHORA);
     assert.equal(codigo.estado, EstadoCodigo.VENDIDO);
-    assert.equal(codigo.historial.at(-1).actor, 'NEGOCIO');
+    assert.equal(codigo.historial.at(-1).actor, 'ADMIN');
   });
 
   test('marcarNoConcretado transiciona a NO_CONCRETADO', () => {

@@ -621,3 +621,62 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+
+
+/* Buscador rápido de código en Pedidos / Canjes Yape (RF11 / RF25) */
+.admin-buscador-pedidos {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.admin-buscador-pedidos__icono {
+  position: absolute;
+  left: 14px;
+  color: #64748b;
+  pointer-events: none;
+}
+
+.admin-buscador-pedidos__input {
+  width: 100%;
+  padding: 11px 40px 11px 42px;
+  border-radius: 12px;
+  border: 1.5px solid #d9d5c5;
+  background: #ffffff;
+  color: var(--azul-marino, #1e2b4d);
+  font-size: 14.5px;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-buscador-pedidos__input::placeholder {
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.admin-buscador-pedidos__input:focus {
+  border-color: var(--azul-marino, #1e2b4d);
+  box-shadow: 0 0 0 3px rgba(30, 43, 77, 0.1);
+}
+
+.admin-buscador-pedidos__limpiar {
+  position: absolute;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  cursor: pointer;
+}
+
+.admin-buscador-pedidos__limpiar:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}

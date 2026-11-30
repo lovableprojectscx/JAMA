@@ -9,28 +9,32 @@ export class ResolverPedido {
   }
 
   async ejecutar({ codigo, negocioId, concretado, esAdmin = false }) {
+    if (!esAdmin) {
+      throw new ReglaNegocioError(
+        'En el MVP Concierge solo JAMA valida pagos y confirma canjes.'
+      );
+    }
+
     return this.unidadDeTrabajo.ejecutar(async (tx) => {
       const ahora = this.reloj.ahora();
       const codigoCanje = await this.codigos.buscarPorCodigo(codigo, tx);
 
-      // RN-10: un negocio solo opera sobre sus propios códigos.
-      // Inexistente o de otro negocio responde igual: 404, nunca 403.
-      // Si esAdmin es true (Concierge JAMA), puede validar/resolver cualquier código.
       if (!codigoCanje || (!esAdmin && !codigoCanje.perteneceA(negocioId))) {
         throw new NoEncontradoError('Código no encontrado');
       }
 
-      // Corrección: si ya venció (aunque ExpirarReservas todavía no haya
-      // corrido), no se puede confirmar ni rechazar; que expire el cron.
+      // Si ya venció (aunque ExpirarReservas todavía no haya corrido), no se puede confirmar ni cancelar.
       if (codigoCanje.estaVencido(ahora)) {
         throw new ReglaNegocioError('El código ya venció');
       }
 
       if (concretado) {
-        codigoCanje.marcarVendido(ahora);
+        // RF05 / ADR-013: al confirmar el pago Yape en /admin se descuenta 1 unidad atómicamente (SELECT FOR UPDATE).
+        await this.reservaDeStock.reservar(codigoCanje.ofertaId, tx, ahora);
+        codigoCanje.marcarVendido(ahora, 'ADMIN');
       } else {
-        codigoCanje.marcarNoConcretado(ahora);
-        await this.reservaDeStock.liberar(codigoCanje.ofertaId, tx, ahora);
+        // El stock nunca fue descontado al pedir, así que cancelar no modifica el stock.
+        codigoCanje.marcarNoConcretado(ahora, 'ADMIN');
       }
 
       await this.codigos.guardar(codigoCanje, tx);

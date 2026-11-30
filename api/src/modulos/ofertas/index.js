@@ -1,6 +1,7 @@
 import {
   NoEncontradoError,
   NegocioNoHabilitadoError,
+  OfertaAgotadaError,
   OfertaNoVigenteError,
 } from '../../compartido/dominio/errores.js';
 import { OfertaRepositoryPg } from './infraestructura/oferta-repository-pg.js';
@@ -47,7 +48,31 @@ export function crearApiOfertas({ pool, reloj, requireAuth, almacenImagenes, api
     routerPublico: crearRutasOfertasPublicas(controller),
     routerNegocio: crearRutasOfertasNegocio(controller, requireAuth),
 
-    /** Usado por Pedidos dentro de la misma transacción (tx) al reservar. */
+    /** Usado por Pedidos al generar código Concierge: valida vigencia y stock sin descontar todavía (RF04). */
+    async verificarDisponibilidad(ofertaId, tx, ahora) {
+      const oferta = await ofertaRepository.obtenerPorId(ofertaId, tx);
+      if (!oferta) {
+        throw new NoEncontradoError('Oferta no encontrada');
+      }
+      try {
+        await negocios.exigirActivo(oferta.negocioId, tx);
+      } catch (error) {
+        if (error instanceof NegocioNoHabilitadoError) {
+          throw new OfertaNoVigenteError('Esta oferta ya no está disponible');
+        }
+        throw error;
+      }
+      if (oferta.stock <= 0 || oferta.estado === 'AGOTADA') {
+        throw new OfertaAgotadaError('Esta oferta ya se agotó');
+      }
+      if (!oferta.estaVigente(ahora)) {
+        throw new OfertaNoVigenteError('Esta oferta ya no está vigente');
+      }
+      const precioVigente = oferta.precioVigente(ahora);
+      return { negocioId: oferta.negocioId, titulo: oferta.titulo, precioVigente };
+    },
+
+    /** Usado por Pedidos dentro de la misma transacción (tx) al confirmar el pago (RF05 / ADR-013). */
     async reservarUnidad(ofertaId, tx, ahora) {
       const oferta = await ofertaRepository.obtenerParaActualizar(ofertaId, tx);
       if (!oferta) {

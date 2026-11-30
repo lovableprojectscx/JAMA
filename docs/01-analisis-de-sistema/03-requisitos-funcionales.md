@@ -23,10 +23,11 @@ Los requisitos funcionales expresan **lo que el sistema debe hacer** para satisf
 
 | ID | Requisito funcional | Estado |
 |---|---|---|
-| RF04 | El sistema debe generar un **código de canje único** de 4 caracteres sin ambigüedades (sin `0/O/1/I/L`, p. ej. `CAGX`) congelando el precio vigente del instante, y desplegar el **Modal Concierge en 3 pasos** con monto exacto, número Yape/Plin oficial de JAMA, titular y botón de copiado rápido. | ✅ Implementado |
-| RF05 | El sistema debe **reservar** una unidad de la oferta de forma atómica (`SELECT ... FOR UPDATE`, 0 sobreventas) al generar el código y **liberarla** automáticamente si no se confirma el pago o la entrega dentro de 30 minutos. | ✅ Implementado |
-| RF06 | El sistema debe generar enlaces `wa.me` estructurados: uno hacia **Operaciones JAMA** para que el cliente adjunte su constancia de Yape con código/monto/tienda, y otro hacia la **tienda** para coordinación o notificación de orden autorizada. | ✅ Implementado |
-| RF11 | El sistema debe permitir buscar un código y marcarlo como **vendido** (`VENDIDO`) o **no concretado** (`NO_CONCRETADO` con devolución de stock), registrando historial de estado, fecha y actor (`NEGOCIO` desde `/panel` o `ADMIN` desde `/admin`). | ✅ Implementado |
+| RF04 | El sistema debe generar un **código de canje único** de 4 caracteres sin ambigüedades (sin `0/O/1/I/L`, p. ej. `CAGX`) congelando el precio vigente del instante **sin descontar stock todavía**, y desplegar el **Modal Concierge en 3 pasos** con monto exacto, número Yape/Plin oficial de JAMA, titular, botón de copiado rápido y aviso transparente de que la ración se asegura al validarse el pago (`AC06`). | ✅ Implementado |
+| RF05 | El sistema debe **descontar una unidad del stock de forma atómica** (`SELECT ... FOR UPDATE`, 0 sobreventas) **únicamente cuando JAMA (`ADMIN`) valida el pago Yape** en `/admin`. Si el stock llega a `0`, la oferta pasa a `AGOTADA`; si ya estaba agotada al momento de validar, responde `409 Conflict`. Las solicitudes no pagadas expiran a los 30 minutos sin haber bloqueado stock. | ✅ Implementado |
+| RF06 | El sistema debe generar enlaces `wa.me` estructurados: uno hacia **Operaciones JAMA** para que el cliente adjunte su constancia de Yape con código/monto/tienda, y otro desde `/admin` hacia la **tienda** para derivar la orden pagada y autorizada. | ✅ Implementado |
+| RF11 | En el MVP test Concierge, **solo `ADMIN` (JAMA)** confirma el pago (`VENDIDO`, descontando stock y registrando `actor: 'ADMIN'`) o cancela (`NO_CONCRETADO`, sin alterar stock) desde `/admin`; en `/panel`, el comercio consulta sus pedidos en modo lectura sin cobro manual. | ✅ Implementado |
+| RF27 | El modal del comprador debe informar de forma transparente que la ración se confirma y descuenta del stock al validarse el pago Yape con JAMA (`AC06`). | ✅ Implementado |
 
 ---
 

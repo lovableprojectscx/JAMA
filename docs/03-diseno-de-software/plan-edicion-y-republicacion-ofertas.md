@@ -91,10 +91,14 @@ sequenceDiagram
   - Devuelve historial completo del negocio.
 
 ### E. Capa Frontend (`web/src/panel`)
-1. **`MisOfertasPantalla.jsx`:**
-   - Botón **"Editar"** en cada oferta activa/pausada que abre un modal bottom-sheet con los campos editables precargados.
+1. **`horarios.js` (Helper compartido de horarios del día · AC05 / RN-03):**
+   - Elimina los inputs nativos `datetime-local` (`dd/mm/aaaa --:--`) y `time` (rueda 00–59) en favor de chips rápidos de 1 toque + `<select>` en bloques de 30 minutos asumiendo la fecha de hoy y convirtiendo a ISO-8601.
+2. **`MisOfertasPantalla.jsx`:**
+   - Botón **"Editar"** en cada oferta activa/pausada que abre un modal bottom-sheet con los campos editables precargados: **foto de la oferta** (vista previa, subir/cambiar con validación `RN-12` y quitar foto), título, precios, stock, **recojo límite hoy** (chips rápidos + selector) y descripción.
    - Pestañas o sección "Anteriores" con botón **"Republicar para hoy"**.
-2. **`PanelApp.jsx` y `PublicarOfertaPantalla.jsx`:**
+3. **`PanelApp.jsx` y `PublicarOfertaPantalla.jsx`:**
+   - Selectores rápidos de **Elaborado hoy** (`Recién hecho`, `Hace 1h`, `Hace 2h`, `Mañana 08:00`) y **Recojo límite hoy** preseleccionados en horas válidas (`RN-03`, `AC05`).
+   - Sección de **tramos de precio (`RN-11`)** colapsable por defecto con `<select>` de hora cada 30 min y vista previa en vivo del precio resultante en soles (`→ S/ X.XX`).
    - Soporte para recibir `datosIniciales` prellenados cuando se hace clic en "Republicar", permitiendo al comerciante confirmar y publicar en 1 clic.
 
 ---

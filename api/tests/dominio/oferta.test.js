@@ -348,4 +348,13 @@ describe('Oferta.editar (panel: modificar oferta activa/pausada)', () => {
     oferta.estado = EstadoOferta.FINALIZADA;
     assert.throws(() => oferta.editar({ stock: 5 }, AHORA), ReglaNegocioError);
   });
+
+  test('actualiza y limpia fotoUrl al editar la oferta (RF09)', () => {
+    const oferta = Oferta.publicar(datosValidos({ fotoUrl: 'https://storage.jama.pe/anterior.jpg' }), AHORA);
+    oferta.editar({ fotoUrl: 'https://storage.jama.pe/nueva.webp' }, AHORA);
+    assert.equal(oferta.fotoUrl, 'https://storage.jama.pe/nueva.webp');
+
+    oferta.editar({ fotoUrl: '' }, AHORA);
+    assert.equal(oferta.fotoUrl, '');
+  });
 });

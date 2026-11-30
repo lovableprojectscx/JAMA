@@ -22,12 +22,12 @@ Se adopta formalmente el **Modelo Operativo Asistido (Concierge Marketplace)** d
   - **Paso 2:** El cliente presiona el botón verde para enviar su comprobante por WhatsApp a Operaciones JAMA con mensaje prellenado estructurado (`enlaceWhatsapp`) que incluye código, local, oferta y monto.
   - **Paso 3:** Se mantiene visible el código de canje reservado (vigencia de 30 minutos), dirección física en Zona Centro y enlace a Google Maps.
 
-### 2. Validación de Pago y Emisión de Orden en `/admin`
-- El operador de JAMA valida el abono en la pestaña **"Pedidos / Canjes Yape"** de `/admin`:
-  - Al validar el comprobante, presiona *"Validar pago Yape"*, ejecutando `PATCH /api/v1/admin/pedidos/:codigo` con `{ concretado: true }`.
-  - El caso de uso `ResolverPedido` admite la bandera `esAdmin: true`, permitiendo al operador central confirmar el canje a estado `VENDIDO` sin restricción de `negocioId`.
-  - El operador dispone de la acción *"Avisar a tienda por WhatsApp"* que genera el mensaje oficial prellenado para autorizar al local la entrega del pedido y asegurar la liquidación de sus fondos.
-  - Si el pago no es recibido en el tiempo establecido, el operador puede cancelar la reserva para liberar la unidad de vuelta al stock.
+### 2. Validación de Pago, Descuento Atómico de Stock y Derivación en `/admin` (Actualización MVP Test)
+- **Al pedir en vitrina (`POST /api/v1/ofertas/:id/pedidos`):** se verifica vigencia y disponibilidad (`stock > 0`) y se genera el código en estado `RESERVADO` **sin descontar stock todavía**, evitando que curiosos o reservas no pagadas agoten raciones del comercio.
+- **Al validar el pago en `/admin` (`PATCH /api/v1/admin/pedidos/:codigo` con `{ concretado: true }`):**
+  - Solo el rol **`ADMIN` (JAMA)** puede confirmar el pago y canjear el pedido en el MVP test; el panel del negocio (`/panel`) muestra los pedidos en modo lectura (`PATCH /api/v1/pedidos/:codigo` responde `403` indicando cobro centralizado por JAMA).
+  - Dentro de una transacción con `SELECT ... FOR UPDATE` (`ADR-003`), `ResolverPedido` descuenta **1 unidad de stock atómicamente** (si el stock llega a `0`, la oferta pasa a `AGOTADA`; si ya era `0`, responde `409 Conflict` evitando sobreventa `AC02`), transiciona el código a `VENDIDO` registrando `actor: 'ADMIN'` (`AC07`) y habilita *"Avisar a tienda por WhatsApp"* con la orden autorizada de entrega.
+  - Si el pago no se concreta o vence el plazo de 30 min (`ExpirarReservas`), el código pasa a `NO_CONCRETADO` / `EXPIRADO` **sin modificar el stock** (ya que nunca fue descontado).
 
 ### 3. Publicación Asistida para Comercios (Modelo Híbrido)
 - Se implementan los endpoints de administración:

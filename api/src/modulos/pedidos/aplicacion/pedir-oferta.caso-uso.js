@@ -18,8 +18,9 @@ export class PedirOferta {
     return this.unidadDeTrabajo.ejecutar(async (tx) => {
       const ahora = this.reloj.ahora();
 
-      // RN-05: reserva la unidad dentro de la misma transacción (ADR-003).
-      const reserva = await this.reservaDeStock.reservar(ofertaId, tx, ahora);
+      // RF04 / ADR-013: verifica vigencia y stock > 0 sin descontar todavía.
+      // El stock se descuenta atómicamente cuando JAMA (ADMIN) valida el pago Yape (RF05).
+      const reserva = await this.reservaDeStock.verificarDisponibilidad(ofertaId, tx, ahora);
 
       const codigo = await this.#codigoUnico(tx);
       const codigoCanje = CodigoCanje.reservar(

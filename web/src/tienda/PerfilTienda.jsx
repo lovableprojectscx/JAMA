@@ -392,7 +392,7 @@ export default function PerfilTienda({ slug }) {
                   <span className="modal-confirmacion__codigo-etiqueta">Tu código de recojo</span>
                   <div className="modal-confirmacion__codigo-valor">{confirmacion.codigo}</div>
                   <span className="modal-confirmacion__codigo-nota">
-                    Reserva válida por 30 minutos · Muestra este código al llegar
+                    Tu ración se asegura y descuenta del stock al validar tu Yape con JAMA (válido 30 min)
                   </span>
                 </div>
                 <div className="modal-confirmacion__comercio-ficha" style={{ margin: 0 }}>
