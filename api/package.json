@@ -14,8 +14,8 @@
     "seed:test": "node db/seed-test.js",
     "crear-admin": "node scripts/crear-admin.js",
     "test": "node --env-file=.env --test tests/**/*.test.js",
-    "test:unit": "node --test tests/dominio/**/*.test.js tests/expiracion/**/*.test.js tests/arquitectura/**/*.test.js",
-    "test:coverage": "c8 --reporter=text --reporter=html --reporter=lcov node --test tests/dominio/**/*.test.js tests/expiracion/**/*.test.js tests/arquitectura/**/*.test.js",
+    "test:unit": "node --test \"tests/dominio/**/*.test.js\" \"tests/expiracion/**/*.test.js\" \"tests/arquitectura/*.test.js\"",
+    "test:coverage": "c8 --reporter=text --reporter=html --reporter=lcov node --test \"tests/dominio/**/*.test.js\" \"tests/expiracion/**/*.test.js\" \"tests/arquitectura/*.test.js\"",
     "test:integracion": "node --env-file=.env --test tests/concurrencia/**/*.test.js tests/seguridad/**/*.test.js",
     "test:qa": "node --test tests/qa/**/*.qa.test.js"
   },
