@@ -947,3 +947,19 @@ encontré y lo corregí en la sesión anterior).
   - Sistema de reportes ciudadanos y moderación comunitaria (RF14, RF16): reservado para etapa comercial post-piloto.
   - Planes Gratis / Pro con suscripción mensual (RF13): modelo de monetización activable tras la validación experimental.
   - Pasarela de pago con tarjeta automatizada (Niubiz/MercadoPago): evaluable a futuro según volumen de transacciones para justificar el costo de comisiones fijas.
+
+
+---
+
+## 5. Actualización Etapa 24 (30 de noviembre 2026 · Commits `ee62369` y `d327b9a`)
+
+- **Corrección crítica en `/admin` (`RF15`, `RF24`):** `GET /api/v1/admin/negocios` ahora lista todos los comercios cuando no se envía `?estado=` e incluye `slug` en el DTO para enlazar `/t/:slug`.
+- **Entorno aislado de pruebas en Supabase (`jama_test`):** replicadas las 6 migraciones (`001`–`006`) en el esquema dedicado `jama_test` con `DB_SCHEMA` en `db.js`/`migrate.js` y script `npm run seed:test`, dejando `public` (producción) 100% intacto.
+- **Flujo Concierge MVP — Stock descontado al confirmar pago (`RF04`, `RF05`, `RF11`, `RF25`, `RF27`, `ADR-013`):**
+  - Al pedir (`POST /api/v1/ofertas/:id/pedidos`) se verifica vigencia/stock sin descontar todavía.
+  - Solo `ADMIN` (JAMA) confirma el pago en `/admin` (`PATCH /api/v1/admin/pedidos/:codigo` → `VENDIDO`, `actor: 'ADMIN'`), descontando 1 unidad atómicamente (`SELECT ... FOR UPDATE`; `409` si se agotó) y derivando la orden por WhatsApp a la tienda.
+  - `/panel → Pedidos` pasa a vista de solo lectura (`PATCH /api/v1/pedidos/:codigo` responde `403`).
+- **UX de `/panel` y `/admin` (`AC05`, `RF08`, `RF09`, `RN-11`, `RN-12`):**
+  - Helper `horarios.js` (chips de 1 toque + `<select>` cada 30 min para hoy, eliminando `datetime-local` y `time`), tramos opcionales colapsables con vista previa en soles y edición de foto en el modal de ofertas.
+  - Buscador instantáneo por código, comercio u oferta en `/admin → Pedidos / Canjes Yape`.
+- **Certificación:** **137 / 137 pruebas unitarias y de arquitectura PASS**, `QA-01/02/04` PASS, Playwright E2E (`e2e-certificacion-admin.mjs`, `e2e-certificacion-panel-ofertas.mjs`) con capturas oficiales `capturas/32-*.png` a `38-*.png` y `vite build` limpio.

@@ -715,32 +715,33 @@ Navegación inferior fija thumb-friendly con 5 secciones:
 |:---|:---|:---|:---|:---|:---|:---|
 | **HU01** (Ver ofertas) | **RF01** | `ListarOfertasVigentes` | `Oferta` | `ofertas` | `GET /ofertas/vigentes` | `oferta.test.js` |
 | **HU02** (Ficha y filtros) | **RF02, RF03** | `ListarOfertasVigentes` | `Oferta` | `ofertas` | `GET /ofertas/vigentes` | `precio-vigente.test.js` |
-| **HU04** (Reservar oferta) | **RF04, RF05, RF06** | `PedirOferta` | `Oferta`, `CodigoCanje` | `ofertas`, `codigos_canje` | `POST /pedidos` | `pedir-oferta.concurrencia.test.js` |
+| **HU04** (Reservar oferta) | **RF04, RF05, RF06, RF27** | `PedirOferta` (`verificarDisponibilidad`) | `Oferta`, `CodigoCanje` | `ofertas`, `codigos_canje` | `POST /ofertas/:id/pedidos` | `resolver-pedido-vencido.test.js` |
 | **HU06** (Registrar tienda) | **RF18** | `RegistrarSolicitud` | `Negocio` | `negocios` | `POST /negocios/solicitudes` | `solicitud-registro.test.js` |
-| **HU07** (Publicar oferta) | **RF07** | `PublicarOferta` | `Oferta` | `ofertas` | `POST /negocios/me/ofertas` | `oferta.test.js` |
-| **HU08** (Editar / Republicar)| **RF08, RF09** | `EditarOferta`, `ListarMisOfertas` | `Oferta` | `ofertas` | `PATCH /negocios/me/ofertas/:id`| `oferta.test.js` |
-| **HU09** (Validar canje) | **RF11** | `ResolverPedido` | `CodigoCanje` | `codigos_canje` | `PATCH /pedidos/:codigo` | `resolver-pedido-vencido.test.js`|
+| **HU07** (Publicar oferta) | **RF07, RF08** | `PublicarOferta` + `horarios.js` | `Oferta` | `ofertas` | `POST /negocios/me/ofertas` | `oferta.test.js` |
+| **HU08** (Editar / Republicar)| **RF08, RF09** | `EditarOferta` (incl. `fotoUrl`), `ListarMisOfertas` | `Oferta` | `ofertas` | `PATCH /negocios/me/ofertas/:id`| `oferta.test.js` |
+| **HU09** (Validar canje) | **RF11, RF25** | `ResolverPedido` (`esAdmin: true`, stock al pago) | `CodigoCanje`, `Oferta` | `codigos_canje`, `ofertas` | `PATCH /admin/pedidos/:codigo` | `resolver-pedido-vencido.test.js`|
 | **HU18** (Personalizar perfil)| **RF24** | `ActualizarPerfil` | `Negocio` | `negocios` | `PATCH /negocios/me/perfil` | `perfil-negocio.test.js` |
 | **HU19** (Perfil público) | **RF24** | `ObtenerPerfilPublico` | `Negocio` | `negocios` | `GET /negocios/publico/:slug` | `perfil-negocio.test.js` |
 | **HU20** (Redes y Kit QR) | **RF07, RF24** | `ActualizarPerfil` | `Negocio` | `negocios` | `PATCH /negocios/me/perfil` | `perfil-negocio.test.js` |
 | **HU21** (Métricas de impacto)| **RF12** | `ObtenerMetricasNegocio`| `CodigoCanje` | `codigos_canje` | `GET /negocios/me/metricas` | `metricas-negocio.test.js` |
-| **HU22** (Validar Concierge)| **RF15, RF25** | `ResolverPedido` (esAdmin) | `CodigoCanje` | `codigos_canje` | `PATCH /admin/pedidos/:codigo` | `resolver-pedido-vencido.test.js`|
+| **HU22** (Validar Concierge)| **RF15, RF21, RF25** | `ListarSolicitudes`, `ResolverPedido` (`esAdmin`) | `Negocio`, `CodigoCanje` | `negocios`, `codigos_canje` | `GET /admin/negocios`, `PATCH /admin/pedidos/:codigo` | `listar-solicitudes.test.js`, `resolver-pedido-vencido.test.js`|
 | **HU23** (Publicación asistida)| **RF26** | `PublicarOferta` | `Oferta` | `ofertas` | `POST /admin/negocios/:id/ofertas`| `oferta.test.js` |
 
 ---
 
 ## 10. Estrategia de Pruebas y Certificación de Calidad
 
-El software ha sido sometido a una triple batería de verificación automatizada:
+El software ha sido sometido a una triple batería de verificación automatizada sobre el esquema aislado **`jama_test`** en Supabase (dejando `public` de producción 100% intacto):
 
 1. **Suite de Pruebas Unitarias y de Aislamiento (`npm run test:unit` en `api/`):**
-   - **Total de pruebas:** **131 pruebas** organizadas en 33 suites.
+   - **Total de pruebas:** **137 pruebas** organizadas en 34 suites (incluyendo `listar-solicitudes.test.js`, `oferta.test.js` con edición de `fotoUrl` y `resolver-pedido-vencido.test.js` con descuento atómico de stock al confirmar pago por `ADMIN`).
    - **Tasa de aprobación:** **100% aprobado (0 fallos, 0 errores, 0 cancelados)**.
    - **Pruebas de Arquitectura Pura:** Comprueba estáticamente que el directorio `dominio/` y `aplicacion/` no contengan ninguna importación de `express`, `pg`, `jsonwebtoken`, `bcrypt` ni librerías de infraestructura.
-2. **Pruebas de Estrés y Concurrencia sobre Base de Datos Real:**
-   - Script `pedir-oferta.concurrencia.test.js`: Disparo simultáneo de 50 promesas asíncronas sobre un stock unitario de 3. Resultado verificado en PostgreSQL: 3 códigos `RESERVADO` generados, 47 excepciones capturadas, stock final en base de datos = 0.
+2. **Pruebas QA Smoke y Concurrencia sobre Base de Datos Real:**
+   - Script `smoke-produccion.qa.test.js`: valida Swagger UI (`QA-01`), OpenAPI 3.0.3 (`QA-02`), vitrina pública (`QA-03`) y seguridad/contrato de `/api/v1/admin/negocios` + `/api/v1/admin/pedidos` (`QA-04`).
+   - Script `pedir-oferta.concurrencia.test.js`: verificación transaccional con `SELECT ... FOR UPDATE` (0 sobreventas, `AC02`).
 3. **Certificación E2E de Experiencia de Usuario con Navegador Playwright:**
-   - Scripts `e2e-certificacion*.mjs` y `e2e-certificacion-bio.mjs` en viewport móvil real (`390 × 844 px`) y escritorio (`1280 × 800 px`).
-   - Verificación de desborde horizontal: $0\text{ px}$ (`scrollWidth <= clientWidth`), $0$ errores de consola, validación de rutas (`/`, `/bio`, `/hola`, `/links`), enlaces oficiales (WhatsApp, Facebook, TikTok), 6 tarjetas ilustrativas distintas y $< 2\%$ de distorsión de aspecto en imágenes (`aspect-ratio: 4/3` con `height: auto`).
+   - Scripts `e2e-certificacion*.mjs`, `e2e-certificacion-bio.mjs`, `e2e-certificacion-admin.mjs` (capturas `32–36`) y `e2e-certificacion-panel-ofertas.mjs` (capturas `37–38`) en viewport móvil real (`390 × 844 px` / `420 × 880 px`) y escritorio (`1280 × 800 px`).
+   - Verificación de desborde horizontal: $0\text{ px}$ (`scrollWidth <= clientWidth`), $0$ errores de consola, $0$ errores HTTP 5xx, validación de rutas (`/`, `/bio`, `/hola`, `/links`, `/panel`, `/admin`), buscador de códigos en `/admin`, selectores ágiles de horario sin `datetime-local` (`AC05`) y edición de foto en vivo (`RF09`).
    - SUS Usability Score: **92.5 / 100** (Grado A+ Excelente).
    - Accesibilidad cromática WCAG 2.1: Ratio de contraste de **13.9:1** en textos y botones.
