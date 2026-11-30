@@ -120,8 +120,8 @@ export function crearApiOfertas({ pool, reloj, requireAuth, almacenImagenes, api
     },
 
     /** Usado por el Admin Concierge para subir fotos de ofertas. */
-    async subirFoto({ buffer, mimetype }) {
-      return subirFotoOferta.ejecutar({ buffer, mimetype });
+    async subirFoto({ buffer, mimetype, mimeType }) {
+      return subirFotoOferta.ejecutar({ buffer, mimeType: mimeType ?? mimetype });
     },
   };
 }

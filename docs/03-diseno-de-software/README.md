@@ -734,7 +734,7 @@ Navegación inferior fija thumb-friendly con 5 secciones:
 El software ha sido sometido a una triple batería de verificación automatizada sobre el esquema aislado **`jama_test`** en Supabase (dejando `public` de producción 100% intacto):
 
 1. **Suite de Pruebas Unitarias y de Aislamiento (`npm run test:unit` en `api/`):**
-   - **Total de pruebas:** **137 pruebas** organizadas en 34 suites (incluyendo `listar-solicitudes.test.js`, `oferta.test.js` con edición de `fotoUrl` y `resolver-pedido-vencido.test.js` con descuento atómico de stock al confirmar pago por `ADMIN`).
+   - **Total de pruebas:** **139 pruebas** organizadas en 35 suites (incluyendo `almacen-imagenes-webp.test.js` con conversión real PNG/JPG a WebP mediante *Decorator* `sharp` `ADR-008`, `listar-solicitudes.test.js`, `oferta.test.js` con edición de `fotoUrl` y `resolver-pedido-vencido.test.js` con descuento atómico de stock al confirmar pago por `ADMIN`).
    - **Tasa de aprobación:** **100% aprobado (0 fallos, 0 errores, 0 cancelados)**.
    - **Pruebas de Arquitectura Pura:** Comprueba estáticamente que el directorio `dominio/` y `aplicacion/` no contengan ninguna importación de `express`, `pg`, `jsonwebtoken`, `bcrypt` ni librerías de infraestructura.
 2. **Pruebas QA Smoke y Concurrencia sobre Base de Datos Real:**

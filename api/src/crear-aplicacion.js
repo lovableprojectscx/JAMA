@@ -6,6 +6,7 @@ import { crearApiNegocios } from './modulos/negocios/index.js';
 import { crearApiAcceso } from './modulos/acceso/index.js';
 import { crearApiOfertas } from './modulos/ofertas/index.js';
 import { SupabaseStorageAdapter } from './modulos/ofertas/infraestructura/supabase-storage-adapter.js';
+import { AlmacenImagenesWebp } from './modulos/ofertas/infraestructura/almacen-imagenes-webp.decorator.js';
 import { crearModuloPedidos } from './modulos/pedidos/pedidos.module.js';
 import { crearRequireAuth, crearRequireRol, componerMiddlewares } from './api/middlewares/auth.middleware.js';
 import { limitarPedidos, crearLimitarSolicitudes } from './api/middlewares/rate-limit.middleware.js';
@@ -23,17 +24,19 @@ export function crearAplicacion() {
   const reloj = new RelojSistema();
   const unidadDeTrabajo = new UnidadDeTrabajoPg(pool);
 
-  const almacenImagenes = new SupabaseStorageAdapter({
+  const supabaseStorage = new SupabaseStorageAdapter({
     url: process.env.SUPABASE_URL,
     serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
     bucket: process.env.SUPABASE_STORAGE_BUCKET,
   });
+  const almacenImagenesOfertas = new AlmacenImagenesWebp(supabaseStorage, { anchoMaximo: 800, calidad: 82 });
+  const almacenImagenesNegocios = new AlmacenImagenesWebp(supabaseStorage, { anchoMaximo: 1200, calidad: 82 });
 
   const apiNegocios = crearApiNegocios({
     pool,
     reloj,
     limitarSolicitudes: crearLimitarSolicitudes(),
-    almacenImagenes,
+    almacenImagenes: almacenImagenesNegocios,
   });
   const apiAcceso = crearApiAcceso({
     pool,
@@ -49,7 +52,13 @@ export function crearAplicacion() {
   const routerAdminNegocios = apiNegocios.crearRouterAdmin(requireAuth, requireRolAdmin);
   const routerMeNegocios = apiNegocios.crearRouterMe(requireNegocio);
 
-  const apiOfertas = crearApiOfertas({ pool, reloj, requireAuth: requireNegocio, almacenImagenes, apiNegocios });
+  const apiOfertas = crearApiOfertas({
+    pool,
+    reloj,
+    requireAuth: requireNegocio,
+    almacenImagenes: almacenImagenesOfertas,
+    apiNegocios,
+  });
   apiNegocios.conectarOfertasApi(apiOfertas);
 
   const pedidosModule = crearModuloPedidos({

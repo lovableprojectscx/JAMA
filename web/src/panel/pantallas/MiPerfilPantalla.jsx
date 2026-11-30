@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import QRCode from 'qrcode';
+import { optimizarImagenAWebp } from '../../compartido/optimizarImagen.js';
 import {
   Store,
   Camera,
@@ -112,7 +113,8 @@ export default function MiPerfilPantalla({ token }) {
     setSubiendoPortada(true);
     setError(null);
     try {
-      const { url } = await subirFotoPortada(token, archivo);
+      const archivoWebp = await optimizarImagenAWebp(archivo, { anchoMaximo: 1200, calidad: 0.82 });
+      const { url } = await subirFotoPortada(token, archivoWebp);
       setPerfil((prev) => ({ ...prev, portadaUrl: url }));
       setMensajeExito('Foto de portada actualizada correctamente.');
     } catch (err) {
@@ -128,7 +130,8 @@ export default function MiPerfilPantalla({ token }) {
     setSubiendoLogo(true);
     setError(null);
     try {
-      const { url } = await subirFotoLogo(token, archivo);
+      const archivoWebp = await optimizarImagenAWebp(archivo, { anchoMaximo: 400, calidad: 0.85 });
+      const { url } = await subirFotoLogo(token, archivoWebp);
       setPerfil((prev) => ({ ...prev, logoUrl: url }));
       setMensajeExito('Logotipo actualizado correctamente.');
     } catch (err) {

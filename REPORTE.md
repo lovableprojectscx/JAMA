@@ -962,4 +962,5 @@ encontré y lo corregí en la sesión anterior).
 - **UX de `/panel` y `/admin` (`AC05`, `RF08`, `RF09`, `RN-11`, `RN-12`):**
   - Helper `horarios.js` (chips de 1 toque + `<select>` cada 30 min para hoy, eliminando `datetime-local` y `time`), tramos opcionales colapsables con vista previa en soles y edición de foto en el modal de ofertas.
   - Buscador instantáneo por código, comercio u oferta en `/admin → Pedidos / Canjes Yape`.
-- **Certificación:** **137 / 137 pruebas unitarias y de arquitectura PASS**, `QA-01/02/04` PASS, Playwright E2E (`e2e-certificacion-admin.mjs`, `e2e-certificacion-panel-ofertas.mjs`) con capturas oficiales `capturas/32-*.png` a `38-*.png` y `vite build` limpio.
+- **Optimización de imágenes WebP (`ADR-008`, `AC01`):** arquitectura híbrida en 2 capas — pre-compresión Canvas WebP en cliente (`web/src/compartido/optimizarImagen.js`) + patrón *Decorator* `AlmacenImagenesWebp` con `sharp` en infraestructura backend (`800 px` ofertas, `1200 px` portadas, `400 px` logos, rotación y limpieza EXIF).
+- **Certificación:** **139 / 139 pruebas unitarias y de arquitectura PASS**, `QA-01/02/04` PASS, Playwright E2E (`e2e-certificacion-admin.mjs`, `e2e-certificacion-panel-ofertas.mjs`) con capturas oficiales `capturas/32-*.png` a `38-*.png` y `vite build` limpio.

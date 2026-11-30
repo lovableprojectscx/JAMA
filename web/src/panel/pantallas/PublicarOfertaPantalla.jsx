@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { publicarOferta, subirFoto } from '../api.js';
+import { optimizarImagenAWebp } from '../../compartido/optimizarImagen.js';
 import {
   aMinutos,
   generarOpcionesHora,
@@ -109,7 +110,8 @@ export default function PublicarOfertaPantalla({ token, ofertaPrellenada, onPubl
     actualizarCampo('fotoUrl', '');
 
     try {
-      const { fotoUrl } = await subirFoto(token, archivo);
+      const archivoWebp = await optimizarImagenAWebp(archivo, { anchoMaximo: 800, calidad: 0.82 });
+      const { fotoUrl } = await subirFoto(token, archivoWebp);
       actualizarCampo('fotoUrl', fotoUrl);
     } catch (err) {
       setErrorFoto(mensajeAmigable(err.message));

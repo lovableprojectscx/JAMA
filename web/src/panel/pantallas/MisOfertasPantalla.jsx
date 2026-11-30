@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { Edit3, RotateCcw, Clock, X, Calendar, ShoppingBag, Camera, Trash2 } from 'lucide-react';
 import { obtenerMisOfertasDeHoy, obtenerTodasMisOfertas, cambiarEstadoOferta, editarOferta, subirFoto } from '../api.js';
+import { optimizarImagenAWebp } from '../../compartido/optimizarImagen.js';
 import { hhmmAFechaHoyIso, isoAHhmm, opcionesHoraLimiteHoy, presetsRecojoHoy } from '../horarios.js';
 
 function formatearPrecio(valor) {
@@ -153,7 +154,8 @@ export default function MisOfertasPantalla({ token, onRepublicar, onVerImpacto }
     setSubiendoFotoEdit(true);
 
     try {
-      const { fotoUrl } = await subirFoto(token, archivo);
+      const archivoWebp = await optimizarImagenAWebp(archivo, { anchoMaximo: 800, calidad: 0.82 });
+      const { fotoUrl } = await subirFoto(token, archivoWebp);
       setDatosEdit((prev) => ({ ...prev, fotoUrl }));
     } catch (err) {
       setErrorFotoEdit(mensajeAmigable(err.message));

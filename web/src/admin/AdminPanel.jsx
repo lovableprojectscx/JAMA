@@ -18,6 +18,7 @@ import {
   publicarOfertaAdmin,
   subirFotoOfertaAdmin,
 } from './api.js';
+import { optimizarImagenAWebp } from '../compartido/optimizarImagen.js';
 import logoJama from '../assets/jama-logo.png';
 import './admin.css';
 
@@ -205,7 +206,8 @@ export default function AdminPanel({ token, admin, onLogout }) {
     try {
       let finalFotoUrl = formOferta.fotoUrl;
       if (archivoFoto) {
-        const subida = await subirFotoOfertaAdmin(token, negocioParaPublicar.id, archivoFoto);
+        const archivoWebp = await optimizarImagenAWebp(archivoFoto, { anchoMaximo: 800, calidad: 0.82 });
+        const subida = await subirFotoOfertaAdmin(token, negocioParaPublicar.id, archivoWebp);
         finalFotoUrl = subida.fotoUrl;
       }
 
