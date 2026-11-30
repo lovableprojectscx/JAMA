@@ -10,8 +10,13 @@ export function obtenerPool() {
     if (!connectionString) {
       throw new Error('DATABASE_URL no está definida');
     }
+    const schema = process.env.DB_SCHEMA?.trim();
+    if (schema && !/^[a-z_][a-z0-9_]*$/i.test(schema)) {
+      throw new Error(`DB_SCHEMA inválido: ${schema}`);
+    }
     pool = new Pool({
       connectionString,
+      ...(schema ? { options: `-c search_path=${schema},extensions` } : {}),
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,
       max: 10,

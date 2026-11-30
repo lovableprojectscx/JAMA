@@ -80,3 +80,51 @@ test('QA-03: Vitrina frontend (/) y endpoint público de ofertas (/api/v1/oferta
   const ofertas = await resOfertas.json();
   assert.ok(Array.isArray(ofertas), '/api/v1/ofertas debe devolver un arreglo JSON');
 });
+
+test('QA-04: Seguridad y contrato de /api/v1/admin/negocios y /api/v1/admin/pedidos (RF15, RF17, RF21, RF24, RF25)', async () => {
+  const resSinToken = await fetch(`${BASE_URL}/api/v1/admin/negocios`);
+  assert.strictEqual(resSinToken.status, 401, 'RF17: /api/v1/admin/negocios debe exigir autenticación JWT ADMIN');
+
+  const adminEmail = process.env.JAMA_ADMIN_EMAIL;
+  const adminPassword = process.env.JAMA_ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword) {
+    return;
+  }
+
+  const resLogin = await fetch(`${BASE_URL}/api/v1/auth/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: adminEmail, password: adminPassword }),
+  });
+  assert.strictEqual(resLogin.status, 200, 'Login de administrador debe responder 200');
+  const { token } = await resLogin.json();
+  assert.ok(token, 'El login de administrador debe emitir un token JWT');
+
+  const resTodos = await fetch(`${BASE_URL}/api/v1/admin/negocios`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  assert.strictEqual(resTodos.status, 200, 'GET /api/v1/admin/negocios sin filtro debe responder 200');
+  const todos = await resTodos.json();
+  assert.ok(Array.isArray(todos), 'GET /api/v1/admin/negocios debe devolver un arreglo JSON');
+
+  const resActivos = await fetch(`${BASE_URL}/api/v1/admin/negocios?estado=ACTIVO`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  assert.strictEqual(resActivos.status, 200);
+  const activos = await resActivos.json();
+  assert.ok(
+    todos.length >= activos.length,
+    `Regresión RF15: GET /api/v1/admin/negocios (${todos.length}) debe incluir al menos todos los ACTIVO (${activos.length})`
+  );
+
+  for (const negocio of activos) {
+    assert.ok(negocio.slug, `Regresión RF24: el comercio activo "${negocio.nombre}" debe incluir campo slug`);
+  }
+
+  const resPedidos = await fetch(`${BASE_URL}/api/v1/admin/pedidos`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  assert.strictEqual(resPedidos.status, 200, 'RF25: GET /api/v1/admin/pedidos debe responder 200');
+  const pedidos = await resPedidos.json();
+  assert.ok(Array.isArray(pedidos), 'GET /api/v1/admin/pedidos debe devolver un arreglo JSON');
+});

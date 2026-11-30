@@ -15,7 +15,7 @@ export async function iniciarSesionAdmin(email, password) {
   return cuerpo;
 }
 
-export async function listarSolicitudesAdmin(token, estado = 'PENDIENTE') {
+export async function listarSolicitudesAdmin(token, estado = null) {
   const query = estado ? `?estado=${estado}` : '';
   const respuesta = await fetch(`${API_URL}/admin/negocios${query}`, {
     headers: {

@@ -15,7 +15,8 @@ export class AdminNegociosController {
 
   async listar(req, res, next) {
     try {
-      const estado = req.query.estado ?? 'PENDIENTE';
+      const estadoRaw = typeof req.query.estado === 'string' ? req.query.estado.trim().toUpperCase() : '';
+      const estado = !estadoRaw || estadoRaw === 'TODOS' ? null : estadoRaw;
       const lista = await this.listarSolicitudes.ejecutar({ estado });
       return res.status(200).json(lista);
     } catch (error) {

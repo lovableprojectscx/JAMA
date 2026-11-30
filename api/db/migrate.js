@@ -5,10 +5,17 @@ import pg from 'pg';
 
 const { Client } = pg;
 
-async function migrar(databaseUrl) {
+async function migrar(databaseUrl, schema = null) {
+  if (schema && !/^[a-z_][a-z0-9_]*$/i.test(schema)) {
+    throw new Error(`DB_SCHEMA inválido: ${schema}`);
+  }
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
   try {
+    if (schema && schema !== 'public') {
+      await client.query(`CREATE SCHEMA IF NOT EXISTS "${schema}";`);
+      await client.query(`SET search_path TO "${schema}", extensions;`);
+    }
     await client.query(`
       CREATE TABLE IF NOT EXISTS migraciones_aplicadas (
         nombre text PRIMARY KEY,
@@ -42,5 +49,6 @@ if (!url) {
   process.exit(1);
 }
 
-await migrar(url);
-console.log('Migraciones al día.');
+const schema = process.env.DB_SCHEMA?.trim() || null;
+await migrar(url, schema);
+console.log(`Migraciones al día${schema ? ` (esquema: ${schema})` : ''}.`);
