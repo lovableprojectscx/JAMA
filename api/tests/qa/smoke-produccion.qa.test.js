@@ -69,16 +69,18 @@ test('QA-02: /api/v1/docs y /api/v1/docs.json responden correctamente con el esq
   assert.ok(Object.keys(spec.paths || {}).length >= 10, 'El esquema OpenAPI debe documentar los endpoints de la API');
 });
 
-test('QA-03: Vitrina frontend (/) y endpoint público de ofertas (/api/v1/ofertas) operativos en producción', async () => {
+test('QA-03: Vitrina frontend (/) y endpoints públicos de ofertas (/api/v1/ofertas y /ofertas/vigentes) operativos en producción', async () => {
   const resWeb = await fetch(`${BASE_URL}/`);
   assert.strictEqual(resWeb.status, 200);
   assert.ok((resWeb.headers.get('content-type') || '').includes('text/html'));
 
-  const resOfertas = await fetch(`${BASE_URL}/api/v1/ofertas`);
-  assert.strictEqual(resOfertas.status, 200);
-  assert.ok((resOfertas.headers.get('content-type') || '').includes('application/json'));
-  const ofertas = await resOfertas.json();
-  assert.ok(Array.isArray(ofertas), '/api/v1/ofertas debe devolver un arreglo JSON');
+  for (const ruta of ['/api/v1/ofertas', '/api/v1/ofertas/vigentes']) {
+    const resOfertas = await fetch(`${BASE_URL}${ruta}`);
+    assert.strictEqual(resOfertas.status, 200, `${ruta} debe responder 200 (no 500)`);
+    assert.ok((resOfertas.headers.get('content-type') || '').includes('application/json'));
+    const ofertas = await resOfertas.json();
+    assert.ok(Array.isArray(ofertas), `${ruta} debe devolver un arreglo JSON`);
+  }
 });
 
 test('QA-04: Seguridad y contrato de /api/v1/admin/negocios y /api/v1/admin/pedidos (RF15, RF17, RF21, RF24, RF25)', async () => {
