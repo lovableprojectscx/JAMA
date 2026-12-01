@@ -5,6 +5,8 @@ import {
   NegocioNoHabilitadoError,
 } from '../../../compartido/dominio/errores.js';
 
+const BASE_WEB_URL = (process.env.WEB_URL || 'https://jama-web.vercel.app').replace(/\/+$/, '');
+
 export class NegociosController {
   constructor({
     registrarSolicitud,
@@ -64,7 +66,11 @@ export class NegociosController {
     try {
       const { slugOrId } = req.params;
       const resultado = await this.obtenerPerfilPublico.ejecutar({ slugOrId });
-      return res.status(200).json(resultado);
+      return res.status(200).json({
+        ...resultado,
+        urlCatalogo: `${BASE_WEB_URL}/catalogo`,
+        urlTienda: resultado?.slug ? `${BASE_WEB_URL}/t/${resultado.slug}` : null,
+      });
     } catch (error) {
       if (error instanceof NoEncontradoError) {
         return res.status(404).json({ error: error.message });

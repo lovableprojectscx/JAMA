@@ -4,6 +4,8 @@ import {
   NegocioNoHabilitadoError,
 } from '../../../compartido/dominio/errores.js';
 
+const BASE_WEB_URL = (process.env.WEB_URL || 'https://jama-web.vercel.app').replace(/\/+$/, '');
+
 function serializarOferta(oferta, ahora) {
   const precioVigente = oferta.precioVigente(ahora);
   const proximoTramo = oferta.proximoTramo(ahora);
@@ -19,6 +21,8 @@ function serializarOferta(oferta, ahora) {
     negocioNombre: oferta.negocioNombre ?? null,
     negocioDireccion: oferta.negocioDireccion ?? null,
     negocioSlug: oferta.negocioSlug ?? null,
+    urlCatalogo: `${BASE_WEB_URL}/catalogo`,
+    urlTienda: oferta.negocioSlug ? `${BASE_WEB_URL}/t/${oferta.negocioSlug}` : null,
     negocioLogoUrl: oferta.negocioLogoUrl ?? null,
     negocioTipo: oferta.negocioTipo ?? null,
     negocioTipoDetalle: oferta.negocioTipoDetalle ?? null,
