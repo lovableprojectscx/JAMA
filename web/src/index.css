@@ -1782,14 +1782,15 @@ body {
 }
 
 .catalogo-volver {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 6px;
   font-size: 13px;
   font-weight: 800;
   color: var(--azul);
   text-decoration: none;
-  margin-bottom: 12px;
+  margin: 0 auto 12px;
 }
 
 .catalogo-volver:hover {
