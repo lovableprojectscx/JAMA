@@ -1849,3 +1849,144 @@
   font-size: 13.5px;
   cursor: pointer;
 }
+
+
+/* ==========================================================================
+   Modo Escritorio / PC (>= 900px): Dashboard con Sidebar fija + Grilla 2 col
+   Mantiene intacto el diseño mobile-first en pantallas < 900px.
+   ========================================================================== */
+@media (min-width: 900px) {
+  .panel {
+    max-width: none;
+    width: 100%;
+    padding-bottom: 0;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'header header'
+      'sidebar main';
+  }
+
+  .panel--login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+
+  .panel--login .panel-login {
+    width: 100%;
+    max-width: 440px;
+    background: var(--blanco);
+    padding: 36px 32px;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(30, 43, 77, 0.08);
+    border: 1px solid #e5e1d3;
+  }
+
+  .panel-cabecera {
+    grid-area: header;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 14px 32px;
+  }
+
+  .panel-cabecera__negocio {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    font-size: 14.5px;
+  }
+
+  .panel-cabecera__salir {
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.14);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+  }
+
+  .panel-cabecera__salir:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .panel-nav {
+    grid-area: sidebar;
+    position: sticky;
+    top: 64px;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    height: calc(100svh - 64px);
+    max-width: none;
+    width: 240px;
+    margin: 0;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 20px 14px;
+    gap: 6px;
+    border-top: none;
+    border-right: 1px solid #e3e0d2;
+    background: var(--blanco);
+    z-index: 20;
+  }
+
+  .panel-nav__boton {
+    flex: 0 0 auto;
+    border-top: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14.5px;
+    text-align: left;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .panel-nav__boton:hover {
+    background: #f5f2e6;
+    color: var(--azul-marino);
+  }
+
+  .panel-nav__boton--activo {
+    background: var(--azul-marino);
+    color: var(--blanco);
+    border-top-color: transparent;
+  }
+
+  .panel-nav__boton--activo:hover {
+    background: var(--azul-marino);
+    color: var(--blanco);
+  }
+
+  .panel-contenido {
+    grid-area: main;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 36px 48px;
+  }
+
+  .panel-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .panel-formulario {
+    max-width: 780px;
+  }
+
+  .panel-modal-overlay {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .panel-modal {
+    max-width: 580px;
+    border-radius: 20px;
+    max-height: 90vh;
+  }
+}

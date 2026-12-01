@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { iniciarSesion } from '../api.js';
 
-export default function LoginPantalla({ onIngresar }) {
+export default function LoginPantalla({ onIngresar, aviso = null }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -64,6 +64,10 @@ export default function LoginPantalla({ onIngresar }) {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
+
+        {aviso && !errorInfo && (
+          <p className="panel-aviso panel-aviso--pendiente">{aviso}</p>
+        )}
 
         {errorInfo && (
           <p className={`panel-aviso ${errorInfo.codigo === 'NEGOCIO_PENDIENTE' ? 'panel-aviso--pendiente' : 'panel-aviso--error'}`}>

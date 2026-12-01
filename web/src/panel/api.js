@@ -1,3 +1,5 @@
+import { notificarSesionExpirada } from '../compartido/jwt.js';
+
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1';
 
 async function solicitar(path, { method = 'GET', token, body } = {}) {
@@ -13,6 +15,9 @@ async function solicitar(path, { method = 'GET', token, body } = {}) {
   const cuerpo = await respuesta.json().catch(() => null);
 
   if (!respuesta.ok) {
+    if (token && respuesta.status === 401) {
+      notificarSesionExpirada('panel');
+    }
     const error = new Error(cuerpo?.error ?? 'Ocurrió un error inesperado');
     error.status = respuesta.status;
     error.codigo = cuerpo?.codigo ?? null;
@@ -60,6 +65,7 @@ export async function subirFoto(token, archivo) {
 
   const cuerpo = await respuesta.json().catch(() => null);
   if (!respuesta.ok) {
+    if (respuesta.status === 401) notificarSesionExpirada('panel');
     const error = new Error(cuerpo?.error ?? 'No se pudo subir la foto');
     error.status = respuesta.status;
     throw error;
@@ -95,6 +101,7 @@ export async function subirFotoPortada(token, archivo) {
 
   const cuerpo = await respuesta.json().catch(() => null);
   if (!respuesta.ok) {
+    if (respuesta.status === 401) notificarSesionExpirada('panel');
     const error = new Error(cuerpo?.error ?? 'No se pudo subir la foto de portada');
     error.status = respuesta.status;
     throw error;
@@ -114,6 +121,7 @@ export async function subirFotoLogo(token, archivo) {
 
   const cuerpo = await respuesta.json().catch(() => null);
   if (!respuesta.ok) {
+    if (respuesta.status === 401) notificarSesionExpirada('panel');
     const error = new Error(cuerpo?.error ?? 'No se pudo subir el logotipo');
     error.status = respuesta.status;
     throw error;

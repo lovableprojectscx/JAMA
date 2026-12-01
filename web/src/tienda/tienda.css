@@ -511,3 +511,25 @@
   align-items: center;
   gap: 6px;
 }
+
+
+/* ==========================================================================
+   Modo Escritorio / PC (>= 900px): Perfil Público de Tienda Ancho Completo
+   ========================================================================== */
+@media (min-width: 900px) {
+  .tienda-contenedor {
+    max-width: 1040px;
+    padding: 0 28px;
+  }
+
+  .tienda-portada {
+    height: 280px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tienda-grid-ofertas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}

@@ -680,3 +680,33 @@
   background: #e2e8f0;
   color: #0f172a;
 }
+
+
+/* ==========================================================================
+   Modo Escritorio / PC (>= 1024px): Dashboard Admin Concierge 2 Columnas
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .admin-header__interior,
+  .admin-contenido {
+    max-width: 1280px;
+  }
+
+  .admin-contenido {
+    padding: 28px 32px 56px;
+  }
+
+  .admin-buscador-pedidos {
+    max-width: 540px;
+  }
+
+  .admin-solicitudes-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  .admin-modal {
+    max-width: 600px;
+  }
+}

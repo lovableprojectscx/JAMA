@@ -1,10 +1,19 @@
+import { tokenExpirado } from '../compartido/jwt.js';
+
 const CLAVE = 'jama_panel_sesion';
 
 export function leerSesionGuardada() {
   try {
     const cruda = localStorage.getItem(CLAVE);
-    return cruda ? JSON.parse(cruda) : null;
+    if (!cruda) return null;
+    const sesion = JSON.parse(cruda);
+    if (!sesion?.token || tokenExpirado(sesion.token)) {
+      borrarSesion();
+      return null;
+    }
+    return sesion;
   } catch {
+    borrarSesion();
     return null;
   }
 }

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { EVENTO_SESION_EXPIRADA } from '../compartido/jwt.js';
 import LoginPantalla from './pantallas/LoginPantalla.jsx';
 import MisOfertasPantalla from './pantallas/MisOfertasPantalla.jsx';
 import PublicarOfertaPantalla from './pantallas/PublicarOfertaPantalla.jsx';
@@ -11,16 +12,30 @@ import logoJama from '../assets/jama-logo.png';
 
 export default function PanelApp() {
   const [sesion, setSesion] = useState(leerSesionGuardada);
+  const [avisoSesion, setAvisoSesion] = useState(null);
   const [pantalla, setPantalla] = useState('ofertas');
   const [ofertaParaRepublicar, setOfertaParaRepublicar] = useState(null);
 
+  useEffect(() => {
+    function onExpirada(evento) {
+      if (evento.detail?.ambito !== 'panel') return;
+      borrarSesion();
+      setSesion(null);
+      setAvisoSesion('Tu sesión venció por seguridad. Vuelve a iniciar sesión para continuar.');
+    }
+    window.addEventListener(EVENTO_SESION_EXPIRADA, onExpirada);
+    return () => window.removeEventListener(EVENTO_SESION_EXPIRADA, onExpirada);
+  }, []);
+
   function handleIngresar(nuevaSesion) {
     guardarSesion(nuevaSesion);
+    setAvisoSesion(null);
     setSesion(nuevaSesion);
   }
 
   function handleSalir() {
     borrarSesion();
+    setAvisoSesion(null);
     setSesion(null);
   }
 
@@ -36,8 +51,8 @@ export default function PanelApp() {
 
   if (!sesion) {
     return (
-      <div className="panel">
-        <LoginPantalla onIngresar={handleIngresar} />
+      <div className="panel panel--login">
+        <LoginPantalla onIngresar={handleIngresar} aviso={avisoSesion} />
       </div>
     );
   }

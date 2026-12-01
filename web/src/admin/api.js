@@ -1,4 +1,19 @@
+import { notificarSesionExpirada } from '../compartido/jwt.js';
+
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1';
+
+async function manejarRespuestaAdmin(respuesta, mensajeDefault, autenticado = true) {
+  const cuerpo = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) {
+    if (autenticado && respuesta.status === 401) {
+      notificarSesionExpirada('admin');
+    }
+    const error = new Error(cuerpo?.error ?? mensajeDefault);
+    error.status = respuesta.status;
+    throw error;
+  }
+  return cuerpo;
+}
 
 export async function iniciarSesionAdmin(email, password) {
   const respuesta = await fetch(`${API_URL}/auth/admin/login`, {
@@ -6,13 +21,7 @@ export async function iniciarSesionAdmin(email, password) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
-  const cuerpo = await respuesta.json();
-  if (!respuesta.ok) {
-    const error = new Error(cuerpo.error ?? 'Credenciales inválidas');
-    error.status = respuesta.status;
-    throw error;
-  }
-  return cuerpo;
+  return manejarRespuestaAdmin(respuesta, 'Credenciales inválidas', false);
 }
 
 export async function listarSolicitudesAdmin(token, estado = null) {
@@ -22,13 +31,7 @@ export async function listarSolicitudesAdmin(token, estado = null) {
       Authorization: `Bearer ${token}`,
     },
   });
-  const cuerpo = await respuesta.json();
-  if (!respuesta.ok) {
-    const error = new Error(cuerpo.error ?? 'Error al listar solicitudes');
-    error.status = respuesta.status;
-    throw error;
-  }
-  return cuerpo;
+  return manejarRespuestaAdmin(respuesta, 'Error al listar solicitudes');
 }
 
 export async function resolverSolicitudAdmin(token, negocioId, { accion, motivo }) {
@@ -40,13 +43,7 @@ export async function resolverSolicitudAdmin(token, negocioId, { accion, motivo 
     },
     body: JSON.stringify({ accion, motivo }),
   });
-  const cuerpo = await respuesta.json();
-  if (!respuesta.ok) {
-    const error = new Error(cuerpo.error ?? 'Error al resolver la solicitud');
-    error.status = respuesta.status;
-    throw error;
-  }
-  return cuerpo;
+  return manejarRespuestaAdmin(respuesta, 'Error al resolver la solicitud');
 }
 
 export async function listarPedidosAdmin(token, estado = null) {
@@ -56,13 +53,7 @@ export async function listarPedidosAdmin(token, estado = null) {
       Authorization: `Bearer ${token}`,
     },
   });
-  const cuerpo = await respuesta.json();
-  if (!respuesta.ok) {
-    const error = new Error(cuerpo.error ?? 'Error al listar pedidos');
-    error.status = respuesta.status;
-    throw error;
-  }
-  return cuerpo;
+  return manejarRespuestaAdmin(respuesta, 'Error al listar pedidos');
 }
 
 export async function resolverPedidoAdmin(token, codigo, concretado = true) {
@@ -74,13 +65,7 @@ export async function resolverPedidoAdmin(token, codigo, concretado = true) {
     },
     body: JSON.stringify({ concretado }),
   });
-  const cuerpo = await respuesta.json();
-  if (!respuesta.ok) {
-    const error = new Error(cuerpo.error ?? 'Error al resolver el pedido');
-    error.status = respuesta.status;
-    throw error;
-  }
-  return cuerpo;
+  return manejarRespuestaAdmin(respuesta, 'Error al resolver el pedido');
 }
 
 export async function publicarOfertaAdmin(token, negocioId, datosOferta) {
@@ -92,13 +77,7 @@ export async function publicarOfertaAdmin(token, negocioId, datosOferta) {
     },
     body: JSON.stringify(datosOferta),
   });
-  const cuerpo = await respuesta.json();
-  if (!respuesta.ok) {
-    const error = new Error(cuerpo.error ?? 'Error al publicar la oferta');
-    error.status = respuesta.status;
-    throw error;
-  }
-  return cuerpo;
+  return manejarRespuestaAdmin(respuesta, 'Error al publicar la oferta');
 }
 
 export async function subirFotoOfertaAdmin(token, negocioId, archivo) {
@@ -112,11 +91,5 @@ export async function subirFotoOfertaAdmin(token, negocioId, archivo) {
     },
     body: formData,
   });
-  const cuerpo = await respuesta.json();
-  if (!respuesta.ok) {
-    const error = new Error(cuerpo.error ?? 'Error al subir la foto');
-    error.status = respuesta.status;
-    throw error;
-  }
-  return cuerpo;
+  return manejarRespuestaAdmin(respuesta, 'Error al subir la foto');
 }

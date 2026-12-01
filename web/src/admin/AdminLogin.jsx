@@ -3,7 +3,7 @@ import { iniciarSesionAdmin } from './api.js';
 import logoJama from '../assets/jama-logo.png';
 import './admin.css';
 
-export default function AdminLogin({ onLogin }) {
+export default function AdminLogin({ onLogin, aviso = null }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -63,6 +63,7 @@ export default function AdminLogin({ onLogin }) {
               />
             </label>
 
+            {aviso && !error && <p className="panel-aviso panel-aviso--pendiente">{aviso}</p>}
             {error && <p className="panel-aviso panel-aviso--error">{error}</p>}
 
             <button type="submit" className="panel-boton panel-boton--primario" disabled={cargando}>

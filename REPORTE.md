@@ -964,3 +964,16 @@ encontré y lo corregí en la sesión anterior).
   - Buscador instantáneo por código, comercio u oferta en `/admin → Pedidos / Canjes Yape`.
 - **Optimización de imágenes WebP (`ADR-008`, `AC01`):** arquitectura híbrida en 2 capas — pre-compresión Canvas WebP en cliente (`web/src/compartido/optimizarImagen.js`) + patrón *Decorator* `AlmacenImagenesWebp` con `sharp` en infraestructura backend (`800 px` ofertas, `1200 px` portadas, `400 px` logos, rotación y limpieza EXIF).
 - **Certificación:** **139 / 139 pruebas unitarias y de arquitectura PASS**, `QA-01/02/04` PASS, Playwright E2E (`e2e-certificacion-admin.mjs`, `e2e-certificacion-panel-ofertas.mjs`) con capturas oficiales `capturas/32-*.png` a `38-*.png` y `vite build` limpio.
+
+
+---
+
+## 6. Actualización Etapa 25 (1 de diciembre 2026 · Layouts de Escritorio y Auto-Relogin JWT)
+
+- **Dashboards responsivos en PC (`>= 900px` / `>= 1024px`) sin afectar móvil (`< 900px`):**
+  - `/panel` (`panel.css`, `PanelApp.jsx`): sidebar lateral fija (`240px`), cabecera sticky, área principal `1120px`, grilla de 2 columnas para ofertas/pedidos, formularios a `780px`, modales centrados (`580px`) y login centrado (`.panel--login`).
+  - `/admin` (`admin.css`): contenedor `1280px` y grilla de 2 columnas para **Pedidos / Canjes Yape** y **Comercios Afiliados**.
+  - `/t/:slug` (`tienda.css`): contenedor `1040px` y grilla de ofertas de 3 columnas en escritorio.
+- **Seguridad UX ante expiración de JWT (`jwt.js`, `admin/`, `panel/`):**
+  - Validación proactiva de `exp` al leer `localStorage` + interceptor reactivo de `HTTP 401` que limpia la sesión y regresa automáticamente al Login con aviso amigable (*"Tu sesión venció por seguridad. Vuelve a iniciar sesión para continuar."*).
+- **Certificación Playwright:** `e2e-certificacion-responsiva-pc.mjs` (4/4 PASS, capturas `39–40`) y `e2e-certificacion-sesion-expirada.mjs` (3/3 PASS).
