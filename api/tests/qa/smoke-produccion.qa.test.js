@@ -69,10 +69,12 @@ test('QA-02: /api/v1/docs y /api/v1/docs.json responden correctamente con el esq
   assert.ok(Object.keys(spec.paths || {}).length >= 10, 'El esquema OpenAPI debe documentar los endpoints de la API');
 });
 
-test('QA-03: Vitrina frontend (/) y endpoints públicos de ofertas (/api/v1/ofertas y /ofertas/vigentes) operativos en producción', async () => {
-  const resWeb = await fetch(`${BASE_URL}/`);
-  assert.strictEqual(resWeb.status, 200);
-  assert.ok((resWeb.headers.get('content-type') || '').includes('text/html'));
+test('QA-03: Vitrina frontend (/), catálogo puro (/catalogo) y endpoints públicos de ofertas operativos en producción', async () => {
+  for (const rutaWeb of ['/', '/catalogo']) {
+    const resWeb = await fetch(`${BASE_URL}${rutaWeb}`);
+    assert.strictEqual(resWeb.status, 200, `${rutaWeb} debe responder 200`);
+    assert.ok((resWeb.headers.get('content-type') || '').includes('text/html'));
+  }
 
   for (const ruta of ['/api/v1/ofertas', '/api/v1/ofertas/vigentes']) {
     const resOfertas = await fetch(`${BASE_URL}${ruta}`);

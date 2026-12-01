@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Check, Compass, Copy, MapPin, MessageCircle, Store, X } from 'lucide-react';
+import { ArrowLeft, Check, Compass, Copy, MapPin, MessageCircle, Search, Store, X } from 'lucide-react';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import OfertaCard from './components/OfertaCard.jsx';
@@ -21,7 +21,7 @@ import logoJama from './assets/jama-logo.png';
 
 const ANIO_ACTUAL = new Date().getFullYear();
 
-export default function App() {
+export default function App({ soloCatalogo = false }) {
   const [ofertas, setOfertas] = useState([]);
   const [cargandoLista, setCargandoLista] = useState(true);
   const [errorLista, setErrorLista] = useState(null);
@@ -29,6 +29,7 @@ export default function App() {
   const [confirmacion, setConfirmacion] = useState(null);
   const [avisoError, setAvisoError] = useState(null);
   const [categoriaActiva, setCategoriaActiva] = useState('TODAS');
+  const [busqueda, setBusqueda] = useState('');
   const [copiadoYape, setCopiadoYape] = useState(false);
 
   function handleCopiarYape(numero) {
@@ -73,17 +74,24 @@ export default function App() {
       ...Array.from(categoriasDinamicasMap.values()),
     ];
 
-    const filtradas =
-      categoriaActiva === 'TODAS'
-        ? ofertas
-        : ofertas.filter((o) => resolverCategoriaId(o) === categoriaActiva);
+    const termino = busqueda.trim().toLowerCase();
+    const filtradas = ofertas.filter((o) => {
+      if (categoriaActiva !== 'TODAS' && resolverCategoriaId(o) !== categoriaActiva) {
+        return false;
+      }
+      if (termino) {
+        const texto = `${o.titulo || ''} ${o.negocioNombre || ''} ${o.negocioTipoDetalle || ''}`.toLowerCase();
+        return texto.includes(termino);
+      }
+      return true;
+    });
 
     return {
       categorias: categoriasCompletas,
       conteos: mapaConteos,
       ofertasFiltradas: filtradas,
     };
-  }, [ofertas, categoriaActiva]);
+  }, [ofertas, categoriaActiva, busqueda]);
 
   async function cargarOfertas(opciones = {}) {
     const { silencioso = false } = opciones;
@@ -133,23 +141,53 @@ export default function App() {
   return (
     <div className="pagina">
       <Header />
-      <Hero onVerOfertas={handleVerOfertas} />
+      {!soloCatalogo && <Hero onVerOfertas={handleVerOfertas} />}
 
-      <main className="contenido" id="ofertas" ref={refOfertas}>
+      <main className={`contenido${soloCatalogo ? ' contenido--catalogo' : ''}`} id="ofertas" ref={refOfertas}>
         {avisoError && <div className="aviso aviso--error">{avisoError}</div>}
 
         {/* Encabezado de la vitrina con badge de Zona Centro */}
         <div className="seccion__encabezado">
+          {soloCatalogo && (
+            <a href="/" className="catalogo-volver">
+              <ArrowLeft size={15} aria-hidden="true" />
+              <span>Volver al inicio</span>
+            </a>
+          )}
           <div className="seccion__badge-zona">
             <span className="seccion__badge-punto" aria-hidden="true" />
             <MapPin size={13} aria-hidden="true" />
             <span>Huamanga · Centro</span>
           </div>
-          <h2 className="seccion__titulo">La JAMA de hoy</h2>
+          <h2 className="seccion__titulo">{soloCatalogo ? 'Catálogo de Ofertas' : 'La JAMA de hoy'}</h2>
           <p className="seccion__bajada">
             Excedentes frescos de locales del Centro de Huamanga a mitad de precio.
           </p>
         </div>
+
+        {soloCatalogo && !cargandoLista && !errorLista && (
+          <div className="catalogo-buscador">
+            <Search size={17} className="catalogo-buscador__icono" aria-hidden="true" />
+            <input
+              type="search"
+              className="catalogo-buscador__input"
+              placeholder="Buscar oferta o tienda (ej. pan, pollo, pizza)..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              aria-label="Buscar ofertas en el catálogo"
+            />
+            {busqueda && (
+              <button
+                type="button"
+                className="catalogo-buscador__limpiar"
+                onClick={() => setBusqueda('')}
+                aria-label="Limpiar búsqueda"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+        )}
 
         {!cargandoLista && !errorLista && ofertas.length > 0 && (
           <FiltroCategorias
@@ -162,7 +200,22 @@ export default function App() {
 
         {cargandoLista && <p className="estado">Cargando ofertas de hoy...</p>}
         {!cargandoLista && errorLista && <p className="estado estado--error">{errorLista}</p>}
-        {!cargandoLista && !errorLista && ofertas.length === 0 && <EjemplosIlustrativos />}
+        {!cargandoLista && !errorLista && ofertas.length === 0 && (
+          soloCatalogo ? (
+            <div className="filtro-vacio">
+              <span className="filtro-vacio__icono">🍽️</span>
+              <h3 className="filtro-vacio__titulo">Aún no hay ofertas publicadas hoy</h3>
+              <p className="filtro-vacio__desc">
+                Los comercios de Huamanga publican sus excedentes frescos entre las 5:00 p.m. y 8:00 p.m.
+              </p>
+              <a href="/" className="filtro-vacio__btn press">
+                Ver cómo funciona JAMA
+              </a>
+            </div>
+          ) : (
+            <EjemplosIlustrativos />
+          )
+        )}
         {!cargandoLista && !errorLista && ofertas.length > 0 && ofertasFiltradas.length > 0 && (
           <div className="lista-ofertas">
             {ofertasFiltradas.map((oferta) => (
@@ -178,14 +231,17 @@ export default function App() {
         {!cargandoLista && !errorLista && ofertas.length > 0 && ofertasFiltradas.length === 0 && (
           <div className="filtro-vacio">
             <span className="filtro-vacio__icono">🔍</span>
-            <h3 className="filtro-vacio__titulo">No hay ofertas en esta categoría hoy</h3>
+            <h3 className="filtro-vacio__titulo">No encontramos ofertas con ese filtro</h3>
             <p className="filtro-vacio__desc">
-              Los locales de este rubro aún no han publicado excedentes para hoy. Puedes revisar más tarde o explorar las demás opciones.
+              Prueba limpiando la búsqueda o explorando todas las categorías disponibles hoy.
             </p>
             <button
               type="button"
               className="filtro-vacio__btn press"
-              onClick={() => setCategoriaActiva('TODAS')}
+              onClick={() => {
+                setCategoriaActiva('TODAS');
+                setBusqueda('');
+              }}
             >
               Ver todas las ofertas
             </button>
@@ -334,10 +390,14 @@ export default function App() {
         );
       })()}
 
-      <ComoFunciona />
-      <ComunidadWhatsapp />
-      <Faq />
-      <CtaNegocio />
+      {!soloCatalogo && (
+        <>
+          <ComoFunciona />
+          <ComunidadWhatsapp />
+          <Faq />
+          <CtaNegocio />
+        </>
+      )}
 
       <footer className="pie">
         <div className="pie__interior">
@@ -346,6 +406,8 @@ export default function App() {
             <p className="pie__eslogan">La comida más rica de Ayacucho, sin desperdicios.</p>
           </div>
           <div className="pie__enlaces">
+            <a href="/catalogo" className="pie__enlace">Catálogo</a>
+            <span aria-hidden="true"> · </span>
             <a href="/bio" className="pie__enlace">Conoce JAMA</a>
             <span aria-hidden="true"> · </span>
             <a

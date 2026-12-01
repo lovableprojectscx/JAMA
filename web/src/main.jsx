@@ -16,6 +16,9 @@ import LinkInBio from './bio/LinkInBio.jsx';
 function enrutar() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
 
+  if (path === '/catalogo') {
+    return <App soloCatalogo />;
+  }
   if (path === '/bio' || path === '/hola' || path === '/links') {
     return <LinkInBio />;
   }
