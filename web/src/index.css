@@ -2093,3 +2093,33 @@ body {
   padding: 3px 9px;
   border-radius: 999px;
 }
+
+.catalogo-controles {
+  margin-bottom: 14px;
+}
+
+.catalogo-orden {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -6px;
+}
+
+.catalogo-orden__btn {
+  border: 1px solid var(--borde);
+  background: #ffffff;
+  color: var(--gris-texto);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.catalogo-orden__btn--activo {
+  background: var(--azul);
+  color: #ffffff;
+  border-color: var(--azul);
+}

@@ -767,3 +767,248 @@
     gap: 8px;
   }
 }
+
+/* ==========================================================================
+   Etapa 27: Dashboard Ejecutivo KPIs + Liquidaciones + Exportar CSV
+   ========================================================================== */
+.admin-dashboard {
+  background: #ffffff;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--sombra-suave);
+}
+
+.admin-dashboard__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.admin-dashboard__titulo {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--azul-marino);
+}
+
+.admin-dashboard__sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--gris-texto);
+}
+
+.admin-dashboard__periodos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-periodo-btn {
+  border: 1px solid var(--borde);
+  background: #f8fafc;
+  color: var(--gris-texto);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.admin-periodo-btn--activo {
+  background: var(--azul-marino);
+  color: #ffffff;
+  border-color: var(--azul-marino);
+}
+
+.admin-kpis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 900px) {
+  .admin-kpis-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.admin-kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--borde);
+  background: #f8fafc;
+  min-width: 0;
+}
+
+.admin-kpi-card--verde {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.admin-kpi-card--morado {
+  background: #faf5ff;
+  border-color: #e9d5ff;
+}
+
+.admin-kpi-card--eco {
+  background: #f7fee7;
+  border-color: #d9f99d;
+}
+
+.admin-kpi-card__icono {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--azul-marino);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.admin-kpi-card__lbl {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gris-texto);
+}
+
+.admin-kpi-card__val {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--azul-marino);
+}
+
+.admin-kpi-card__val small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gris-texto);
+}
+
+.admin-liquidaciones__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-liquidaciones__titulo {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--azul-marino);
+}
+
+.admin-liquidaciones__desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--gris-texto);
+}
+
+.admin-liquidaciones__exportar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-btn-csv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: none;
+  background: var(--azul-marino);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.admin-btn-csv--secundario {
+  background: #ffffff;
+  color: var(--azul-marino);
+  border: 1.5px solid var(--azul-marino);
+}
+
+.admin-liquidaciones__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-liq-card {
+  background: #ffffff;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-liq-card__nombre {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--azul-marino);
+}
+
+.admin-liq-card__meta {
+  font-size: 12.5px;
+  color: var(--gris-texto);
+}
+
+.admin-liq-card__derecha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-liq-card__monto {
+  text-align: right;
+}
+
+.admin-liq-card__monto span {
+  display: block;
+  font-size: 11px;
+  color: var(--gris-texto);
+}
+
+.admin-liq-card__monto strong {
+  font-size: 18px;
+  font-weight: 900;
+  color: #15803d;
+}
+
+.admin-liq-card__copiar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: #f8fafc;
+  color: var(--azul-marino);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}

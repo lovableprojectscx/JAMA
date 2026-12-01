@@ -664,8 +664,10 @@ Navegación inferior fija thumb-friendly con 5 secciones:
 5. **Mi Perfil:** Configuración de datos de la tienda, dirección, redes sociales, horarios de atención y descarga del Kit QR.
 
 ### 7.6. Panel de Administración y Supervisión (`/admin`)
+- **Dashboard Ejecutivo Global (`metricas-admin.js`):** 4 tarjetas KPI con selector de período (`Hoy`, `7 días`, `30 días`, `Histórico`): Recaudado Yape (S/), Raciones Rescatadas, Por Validar Pago (cantidad y monto) y kg de CO₂e evitados + tasa de conversión.
 - **Gestión de Solicitudes B2B:** Bandeja de comercios en estado `PENDIENTE` para aprobar o rechazar con motivo.
-- **Canjes Yape Concierge:** Bandeja de pedidos con filtro de pago pendiente, botón de validación `VENDIDO` y botón para emitir la orden de recojo a la tienda por WhatsApp.
+- **Canjes Yape Concierge:** Bandeja de pedidos con buscador por código/comercio/oferta, botón de validación `VENDIDO` (descuenta 1 unidad de stock atómicamente) y botón para emitir la orden de recojo a la tienda por WhatsApp.
+- **Liquidaciones y Exportación CSV:** Pestaña dedicada con el monto neto a transferir por Yape a cada comercio aliado (con botón de copiado rápido) y exportación UTF-8 BOM a Excel/CSV de liquidaciones y pedidos para análisis científico de Tesis (IS-482).
 - **Publicación Asistida:** Botón `➕ Publicar oferta asistida` que permite al equipo JAMA cargar productos al catálogo a nombre de comercios que envían sus fotos por WhatsApp.
 
 ### 7.7. Página Link-in-Bio y Comunidad WhatsApp (`/bio`, `/hola`, `/links`)

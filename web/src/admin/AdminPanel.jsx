@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Check,
   X,
@@ -9,6 +9,11 @@ import {
   Clock,
   CheckCircle2,
   Search,
+  Download,
+  Leaf,
+  Wallet,
+  Copy,
+  TrendingUp,
 } from 'lucide-react';
 import {
   listarSolicitudesAdmin,
@@ -18,12 +23,19 @@ import {
   publicarOfertaAdmin,
   subirFotoOfertaAdmin,
 } from './api.js';
+import {
+  calcularDashboardAdmin,
+  generarCsvPedidos,
+  generarCsvLiquidaciones,
+} from './metricas-admin.js';
 import { optimizarImagenAWebp } from '../compartido/optimizarImagen.js';
 import logoJama from '../assets/jama-logo.png';
 import './admin.css';
 
 export default function AdminPanel({ token, admin, onLogout }) {
   const [pestana, setPestana] = useState('PENDIENTE');
+  const [periodoDashboard, setPeriodoDashboard] = useState('historico');
+  const [yapeCopiadoId, setYapeCopiadoId] = useState(null);
   const [solicitudes, setSolicitudes] = useState([]);
   const [pedidos, setPedidos] = useState([]);
   const [filtroPedidos, setFiltroPedidos] = useState('TODOS');
@@ -265,6 +277,31 @@ export default function AdminPanel({ token, admin, onLogout }) {
     return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
   }
 
+  const dashboard = useMemo(
+    () => calcularDashboardAdmin(pedidos, solicitudes, periodoDashboard),
+    [pedidos, solicitudes, periodoDashboard]
+  );
+
+  function descargarCsv(contenido, nombreArchivo) {
+    const blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombreArchivo;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function handleCopiarYapeLiquidacion(negocioId, yape) {
+    if (!yape || !navigator?.clipboard?.writeText) return;
+    navigator.clipboard.writeText(yape).then(() => {
+      setYapeCopiadoId(negocioId);
+      setTimeout(() => setYapeCopiadoId(null), 1800);
+    }).catch(() => {});
+  }
+
   const solicitudesFiltradas =
     pestana === 'PENDIENTE'
       ? solicitudes.filter((s) => s.estado === 'PENDIENTE' || accionExitosa[s.id])
@@ -301,6 +338,68 @@ export default function AdminPanel({ token, admin, onLogout }) {
 
       {/* Contenido Principal */}
       <main className="admin-contenido">
+        {/* Dashboard Ejecutivo Global (KPIs + Selector de Período) */}
+        <section className="admin-dashboard" aria-label="Resumen ejecutivo JAMA">
+          <div className="admin-dashboard__cabecera">
+            <div>
+              <h2 className="admin-dashboard__titulo">Panel Ejecutivo JAMA</h2>
+              <p className="admin-dashboard__sub">
+                {dashboard.comerciosActivos} comercios activos · {dashboard.tasaConversion}% conversión de reservas
+              </p>
+            </div>
+            <div className="admin-dashboard__periodos" role="tablist" aria-label="Período de métricas">
+              {[
+                { id: 'hoy', etiqueta: 'Hoy' },
+                { id: 'semana', etiqueta: '7 días' },
+                { id: 'mes', etiqueta: '30 días' },
+                { id: 'historico', etiqueta: 'Histórico' },
+              ].map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`admin-periodo-btn ${periodoDashboard === p.id ? 'admin-periodo-btn--activo' : ''}`}
+                  onClick={() => setPeriodoDashboard(p.id)}
+                >
+                  {p.etiqueta}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="admin-kpis-grid">
+            <article className="admin-kpi-card admin-kpi-card--verde">
+              <div className="admin-kpi-card__icono"><Wallet size={18} /></div>
+              <div>
+                <span className="admin-kpi-card__lbl">Recaudado Yape</span>
+                <strong className="admin-kpi-card__val">S/ {dashboard.recaudacionTotal.toFixed(2)}</strong>
+              </div>
+            </article>
+            <article className="admin-kpi-card">
+              <div className="admin-kpi-card__icono"><ShoppingBag size={18} /></div>
+              <div>
+                <span className="admin-kpi-card__lbl">Raciones Rescatadas</span>
+                <strong className="admin-kpi-card__val">{dashboard.racionesRescatadas}</strong>
+              </div>
+            </article>
+            <article className="admin-kpi-card admin-kpi-card--morado">
+              <div className="admin-kpi-card__icono"><TrendingUp size={18} /></div>
+              <div>
+                <span className="admin-kpi-card__lbl">Por Validar Yape</span>
+                <strong className="admin-kpi-card__val">
+                  {dashboard.porValidarCount} <small>(S/ {dashboard.porValidarMonto.toFixed(2)})</small>
+                </strong>
+              </div>
+            </article>
+            <article className="admin-kpi-card admin-kpi-card--eco">
+              <div className="admin-kpi-card__icono"><Leaf size={18} /></div>
+              <div>
+                <span className="admin-kpi-card__lbl">CO₂e Evitado</span>
+                <strong className="admin-kpi-card__val">{dashboard.co2EvitadoKg} kg</strong>
+              </div>
+            </article>
+          </div>
+        </section>
+
         {/* Pestañas Principales */}
         <div className="admin-pestanas">
           <button
@@ -330,7 +429,15 @@ export default function AdminPanel({ token, admin, onLogout }) {
             className={`admin-pestana ${pestana === 'HISTORIAL' ? 'admin-pestana--activa' : ''}`}
             onClick={() => setPestana('HISTORIAL')}
           >
-            Comercios Afiliados ({solicitudes.filter((s) => s.estado === 'ACTIVO').length})
+            Comercios ({solicitudes.filter((s) => s.estado === 'ACTIVO').length})
+          </button>
+
+          <button
+            type="button"
+            className={`admin-pestana ${pestana === 'LIQUIDACIONES' ? 'admin-pestana--activa' : ''}`}
+            onClick={() => setPestana('LIQUIDACIONES')}
+          >
+            Liquidaciones & CSV
           </button>
 
           <button
@@ -352,6 +459,79 @@ export default function AdminPanel({ token, admin, onLogout }) {
 
         {cargando ? (
           <div className="panel-estado">Cargando panel concierge...</div>
+        ) : pestana === 'LIQUIDACIONES' ? (
+          /* ==========================================================================
+             PESTAÑA LIQUIDACIONES A COMERCIOS Y EXPORTACIÓN CSV (TESIS / OPERACIÓN)
+             ========================================================================== */
+          <section className="admin-liquidaciones">
+            <div className="admin-liquidaciones__acciones">
+              <div>
+                <h3 className="admin-liquidaciones__titulo">Liquidación Concierge a Comercios</h3>
+                <p className="admin-liquidaciones__desc">
+                  Montos de pedidos validados (`VENDIDO`) listos para transferir por Yape a cada tienda (comisión JAMA: S/ 0.00 en piloto).
+                </p>
+              </div>
+              <div className="admin-liquidaciones__exportar">
+                <button
+                  type="button"
+                  className="admin-btn-csv press"
+                  onClick={() =>
+                    descargarCsv(
+                      generarCsvLiquidaciones(dashboard.liquidaciones),
+                      `jama-liquidaciones-${periodoDashboard}.csv`
+                    )
+                  }
+                >
+                  <Download size={15} /> CSV Liquidaciones
+                </button>
+                <button
+                  type="button"
+                  className="admin-btn-csv admin-btn-csv--secundario press"
+                  onClick={() =>
+                    descargarCsv(generarCsvPedidos(pedidos), `jama-pedidos-${periodoDashboard}.csv`)
+                  }
+                >
+                  <Download size={15} /> CSV Pedidos (Tesis)
+                </button>
+              </div>
+            </div>
+
+            {dashboard.liquidaciones.length === 0 ? (
+              <div className="admin-vacio">
+                <p>No hay ventas validadas en el período seleccionado ({periodoDashboard}).</p>
+              </div>
+            ) : (
+              <div className="admin-liquidaciones__lista">
+                {dashboard.liquidaciones.map((liq) => (
+                  <article key={liq.negocioId} className="admin-liq-card">
+                    <div className="admin-liq-card__info">
+                      <h4 className="admin-liq-card__nombre">{liq.negocioNombre}</h4>
+                      <span className="admin-liq-card__meta">
+                        {liq.raciones} {liq.raciones === 1 ? 'ración vendida' : 'raciones vendidas'} · Yape:{' '}
+                        <strong>{liq.negocioYape || 'No registrado'}</strong>
+                      </span>
+                    </div>
+                    <div className="admin-liq-card__derecha">
+                      <div className="admin-liq-card__monto">
+                        <span>Neto a transferir</span>
+                        <strong>S/ {liq.montoNetoTransferir.toFixed(2)}</strong>
+                      </div>
+                      {liq.negocioYape && (
+                        <button
+                          type="button"
+                          className="admin-liq-card__copiar"
+                          onClick={() => handleCopiarYapeLiquidacion(liq.negocioId, liq.negocioYape)}
+                        >
+                          {yapeCopiadoId === liq.negocioId ? <Check size={14} /> : <Copy size={14} />}
+                          <span>{yapeCopiadoId === liq.negocioId ? 'Copiado' : 'Copiar Yape'}</span>
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
         ) : pestana === 'PEDIDOS' ? (
           /* ==========================================================================
              PESTAÑA PEDIDOS / CANJES CONCIERGE (Cobro Yape y Aviso a Tienda)

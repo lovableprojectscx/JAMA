@@ -11,6 +11,7 @@ import {
   leerReservaActiva,
   limpiarReservaActiva,
 } from './compartido/reserva-activa.js';
+import { CRITERIOS_ORDEN, ordenarOfertas } from './compartido/ordenar-ofertas.js';
 import {
   CATEGORIAS_BASE,
   normalizarClave,
@@ -39,6 +40,7 @@ export default function App({ soloCatalogo = false }) {
   const [avisoError, setAvisoError] = useState(null);
   const [categoriaActiva, setCategoriaActiva] = useState('TODAS');
   const [busqueda, setBusqueda] = useState('');
+  const [ordenActivo, setOrdenActivo] = useState('DESTACADOS');
 
   const refOfertas = useRef(null);
 
@@ -89,9 +91,9 @@ export default function App({ soloCatalogo = false }) {
     return {
       categorias: categoriasCompletas,
       conteos: mapaConteos,
-      ofertasFiltradas: filtradas,
+      ofertasFiltradas: ordenarOfertas(filtradas, ordenActivo),
     };
-  }, [ofertas, categoriaActiva, busqueda]);
+  }, [ofertas, categoriaActiva, busqueda, ordenActivo]);
 
   async function cargarOfertas(opciones = {}) {
     const { silencioso = false } = opciones;
@@ -187,26 +189,40 @@ export default function App({ soloCatalogo = false }) {
         </div>
 
         {soloCatalogo && !cargandoLista && !errorLista && (
-          <div className="catalogo-buscador">
-            <Search size={17} className="catalogo-buscador__icono" aria-hidden="true" />
-            <input
-              type="search"
-              className="catalogo-buscador__input"
-              placeholder="Buscar oferta o tienda (ej. pan, pollo, pizza)..."
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-              aria-label="Buscar ofertas en el catálogo"
-            />
-            {busqueda && (
-              <button
-                type="button"
-                className="catalogo-buscador__limpiar"
-                onClick={() => setBusqueda('')}
-                aria-label="Limpiar búsqueda"
-              >
-                <X size={15} />
-              </button>
-            )}
+          <div className="catalogo-controles">
+            <div className="catalogo-buscador">
+              <Search size={17} className="catalogo-buscador__icono" aria-hidden="true" />
+              <input
+                type="search"
+                className="catalogo-buscador__input"
+                placeholder="Buscar oferta o tienda (ej. pan, pollo, pizza)..."
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                aria-label="Buscar ofertas en el catálogo"
+              />
+              {busqueda && (
+                <button
+                  type="button"
+                  className="catalogo-buscador__limpiar"
+                  onClick={() => setBusqueda('')}
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+            <div className="catalogo-orden" role="group" aria-label="Ordenar ofertas">
+              {CRITERIOS_ORDEN.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`catalogo-orden__btn ${ordenActivo === c.id ? 'catalogo-orden__btn--activo' : ''}`}
+                  onClick={() => setOrdenActivo(c.id)}
+                >
+                  {c.etiqueta}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

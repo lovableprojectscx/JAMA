@@ -994,3 +994,14 @@ encontré y lo corregí en la sesión anterior).
   - Backend: **142 / 142** pruebas unitarias/arquitectura PASS (incluye `ci-despliegue.test.js`).
   - Frontend: **10 / 10** pruebas unitarias PASS (`horarios.test.js` + `reserva-activa.test.js`), `oxlint` (`0` errores) y `vite build` automatizados en el job `frontend-verify` de GitHub Actions.
   - QA Producción: **4 / 4** pruebas `npm run test:qa` PASS contra `https://jama-web.vercel.app`.
+
+---
+
+## 8. Actualización Etapa 27 (1 de diciembre 2026 · Dashboard Ejecutivo Admin, Liquidaciones CSV y Ordenamiento `/catalogo`)
+
+- **Dashboard Ejecutivo Global en `/admin` (`metricas-admin.js`, `AdminPanel.jsx`, `admin.css`):**
+  - 4 tarjetas KPI globales (Recaudado Yape en S/, Raciones Rescatadas, Pendientes por Validar y kg CO₂e evitados) con filtro por período (`Hoy`, `7 días`, `30 días`, `Histórico`) y tasa de conversión.
+  - Nueva pestaña **Liquidaciones & CSV**: calcula automáticamente el monto neto a transferir por Yape a cada tienda aliada (con botón de copiado rápido) y permite descargar archivos **CSV UTF-8 (BOM)** de liquidaciones y pedidos listos para Excel y análisis de Tesis (`IS-482`).
+- **Ordenamiento en `/catalogo` (`ordenar-ofertas.js`):**
+  - Selector de orden en vivo: *Destacados*, *Mayor descuento*, *Menor precio* y *Cierra pronto*.
+- **Pruebas Automatizadas:** **14 / 14 pruebas unitarias Frontend PASS** (`horarios.test.js`, `reserva-activa.test.js`, `metricas-admin.test.js`, `ordenar-ofertas.test.js`) + `oxlint` (`0` errores) + `vite build` limpio.
