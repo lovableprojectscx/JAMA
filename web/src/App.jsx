@@ -216,6 +216,7 @@ export default function App({ soloCatalogo = false }) {
                 <button
                   key={c.id}
                   type="button"
+                  aria-pressed={ordenActivo === c.id}
                   className={`catalogo-orden__btn ${ordenActivo === c.id ? 'catalogo-orden__btn--activo' : ''}`}
                   onClick={() => setOrdenActivo(c.id)}
                 >

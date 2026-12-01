@@ -57,3 +57,27 @@ test('generarCsvPedidos y generarCsvLiquidaciones incluyen BOM UTF-8 y escapan c
   assert.ok(csvLiq.startsWith('\uFEFFComercio,Yape,WhatsApp'));
   assert.ok(csvLiq.includes('Pollería Centro,999111222'));
 });
+
+test('calcularDashboardAdmin separa liquidaciones pendientes de pagadas', () => {
+  const pedidosMixtos = [
+    ...PEDIDOS,
+    {
+      codigo: 'Z9Y8',
+      estado: 'VENDIDO',
+      precio: 6,
+      creadoEn: '2026-12-01T16:00:00-05:00',
+      liquidadoEn: '2026-12-01T17:45:00-05:00',
+      liquidacionRef: 'YAPE-9911',
+      negocio: { id: 'n1', nombre: 'Panadería Ejemplo' },
+      oferta: { titulo: 'Empanada' },
+    },
+  ];
+  const res = calcularDashboardAdmin(pedidosMixtos, COMERCIOS, 'historico', AHORA);
+  assert.strictEqual(res.racionesRescatadas, 3);
+  assert.strictEqual(res.liquidacionesPendientes.length, 2);
+  assert.strictEqual(res.liquidacionesPagadas.length, 1);
+  assert.strictEqual(res.liquidacionesPagadas[0].negocioNombre, 'Panadería Ejemplo');
+  assert.strictEqual(res.liquidacionesPagadas[0].montoNetoTransferir, 6);
+  assert.strictEqual(res.liquidacionesPagadas[0].liquidacionRef, 'YAPE-9911');
+  assert.deepEqual(res.liquidacionesPagadas[0].codigos, ['Z9Y8']);
+});

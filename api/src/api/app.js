@@ -110,6 +110,9 @@ export function crearApp({
   if (pedidosModule.routerAdminPedidos) {
     v1.use('/admin/pedidos', pedidosModule.routerAdminPedidos);
   }
+  if (pedidosModule.routerAdminLiquidaciones) {
+    v1.use('/admin/liquidaciones', pedidosModule.routerAdminLiquidaciones);
+  }
   if (routerMeNegocios) {
     v1.use('/negocios/me', routerMeNegocios);
   }

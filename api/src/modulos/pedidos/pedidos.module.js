@@ -11,6 +11,7 @@ import { ResolverPedido } from './aplicacion/resolver-pedido.caso-uso.js';
 import { ExpirarReservas } from './aplicacion/expirar-reservas.caso-uso.js';
 import { ListarPedidosPorConfirmar } from './aplicacion/listar-pedidos-por-confirmar.caso-uso.js';
 import { ObtenerMetricasNegocio } from './aplicacion/obtener-metricas-negocio.caso-uso.js';
+import { LiquidarComercio } from './aplicacion/liquidar-comercio.caso-uso.js';
 import { PedidosController } from './presentacion/pedidos.controller.js';
 import {
   crearRutasPedidosPublicas,
@@ -18,6 +19,7 @@ import {
   crearRutasPedidosMeNegocio,
   crearRutasMetricasMeNegocio,
   crearRutasAdminPedidos,
+  crearRutasAdminLiquidaciones,
 } from './presentacion/pedidos.routes.js';
 
 /**
@@ -78,11 +80,18 @@ export function crearModuloPedidos({
     reloj,
   });
 
+  const liquidarComercio = new LiquidarComercio({
+    unidadDeTrabajo,
+    reloj,
+    codigos: codigoCanjeRepository,
+  });
+
   const controller = new PedidosController({
     pedirOferta,
     resolverPedido,
     listarPedidosPorConfirmar,
     obtenerMetricasNegocio,
+    liquidarComercio,
     codigos: codigoCanjeRepository,
   });
 
@@ -94,6 +103,9 @@ export function crearModuloPedidos({
     routerMeNegocio: crearRutasPedidosMeNegocio(controller, middlewareNegocio),
     routerMetricas: crearRutasMetricasMeNegocio(controller, middlewareNegocio),
     routerAdminPedidos: requireRolAdmin ? crearRutasAdminPedidos(controller, requireAuth, requireRolAdmin) : null,
+    routerAdminLiquidaciones: requireRolAdmin
+      ? crearRutasAdminLiquidaciones(controller, requireAuth, requireRolAdmin)
+      : null,
     expirarReservas,
   };
 }

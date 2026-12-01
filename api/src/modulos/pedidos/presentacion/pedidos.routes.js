@@ -38,3 +38,13 @@ export function crearRutasAdminPedidos(controller, requireAuth, requireRolAdmin)
   router.patch('/:codigo', (req, res, next) => controller.resolverAdmin(req, res, next));
   return router;
 }
+
+/** Se monta en /api/v1/admin/liquidaciones → POST / (admin autenticado). */
+export function crearRutasAdminLiquidaciones(controller, requireAuth, requireRolAdmin) {
+  const router = Router();
+  router.use(requireAuth);
+  router.use(requireRolAdmin);
+
+  router.post('/', (req, res, next) => controller.liquidarAdmin(req, res, next));
+  return router;
+}

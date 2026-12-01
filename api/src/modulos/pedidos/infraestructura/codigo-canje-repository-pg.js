@@ -13,6 +13,9 @@ function filaACodigoCanje(fila) {
     expiraEn: fila.expira_en,
     historial: fila.historial,
     precio: fila.precio == null ? null : Number(fila.precio),
+    liquidadoEn: fila.liquidado_en ?? null,
+    liquidadoPor: fila.liquidado_por ?? null,
+    liquidacionRef: fila.liquidacion_ref ?? null,
   });
 }
 
@@ -25,11 +28,17 @@ export class CodigoCanjeRepositoryPg extends CodigoCanjeRepository {
   async guardar(codigoCanje, tx) {
     const ejecutor = tx ?? this.pool;
     await ejecutor.query(
-      `INSERT INTO codigos_canje (id, codigo, oferta_id, negocio_id, estado, creado_en, expira_en, historial, precio)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      `INSERT INTO codigos_canje (
+         id, codigo, oferta_id, negocio_id, estado, creado_en, expira_en, historial, precio,
+         liquidado_en, liquidado_por, liquidacion_ref
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        ON CONFLICT (id) DO UPDATE
          SET estado = EXCLUDED.estado,
-             historial = EXCLUDED.historial`,
+             historial = EXCLUDED.historial,
+             liquidado_en = EXCLUDED.liquidado_en,
+             liquidado_por = EXCLUDED.liquidado_por,
+             liquidacion_ref = EXCLUDED.liquidacion_ref`,
       [
         codigoCanje.id,
         codigoCanje.codigo,
@@ -40,6 +49,9 @@ export class CodigoCanjeRepositoryPg extends CodigoCanjeRepository {
         codigoCanje.expiraEn,
         JSON.stringify(codigoCanje.historial),
         codigoCanje.precio,
+        codigoCanje.liquidadoEn ?? null,
+        codigoCanje.liquidadoPor ?? null,
+        codigoCanje.liquidacionRef ?? null,
       ]
     );
   }
@@ -147,9 +159,36 @@ export class CodigoCanjeRepositoryPg extends CodigoCanjeRepository {
   }
 
   /**
+   * RN-11: Bloquea y devuelve los pedidos VENDIDOS pendientes de liquidar para un comercio.
+   * Si se recibe `codigos`, liquida únicamente ese subconjunto exacto (evita incluir
+   * ventas nuevas que entraron mientras el admin confirmaba la transferencia Yape).
+   */
+  async listarVendidosPendientesDeLiquidar(negocioId, codigos = null, tx = null) {
+    const ejecutor = tx ?? this.pool;
+    const tieneFiltro = Array.isArray(codigos) && codigos.length > 0;
+    const query = tieneFiltro
+      ? `SELECT * FROM codigos_canje
+         WHERE negocio_id = $1
+           AND estado = 'VENDIDO'
+           AND liquidado_en IS NULL
+           AND codigo = ANY($2::text[])
+         ORDER BY creado_en ASC
+         FOR UPDATE`
+      : `SELECT * FROM codigos_canje
+         WHERE negocio_id = $1
+           AND estado = 'VENDIDO'
+           AND liquidado_en IS NULL
+         ORDER BY creado_en ASC
+         FOR UPDATE`;
+    const params = tieneFiltro ? [negocioId, codigos] : [negocioId];
+    const { rows } = await ejecutor.query(query, params);
+    return rows.map(filaACodigoCanje);
+  }
+
+  /**
    * RF15 / RF18 / HU09: Listado de pedidos/canjes para el panel de administración central JAMA.
    */
-  async listarParaAdmin({ estado = null, limite = 50 } = {}) {
+  async listarParaAdmin({ estado = null, limite = 500 } = {}) {
     const query = `
       SELECT
         c.id,
@@ -159,9 +198,13 @@ export class CodigoCanjeRepositoryPg extends CodigoCanjeRepository {
         c.creado_en,
         c.expira_en,
         c.historial,
+        c.liquidado_en,
+        c.liquidado_por,
+        c.liquidacion_ref,
         n.id AS negocio_id,
         n.nombre AS negocio_nombre,
         n.whatsapp AS negocio_whatsapp,
+        n.yape AS negocio_yape,
         n.direccion AS negocio_direccion,
         o.id AS oferta_id,
         o.titulo AS oferta_titulo,
@@ -182,10 +225,14 @@ export class CodigoCanjeRepositoryPg extends CodigoCanjeRepository {
       creadoEn: r.creado_en,
       expiraEn: r.expira_en,
       historial: r.historial,
+      liquidadoEn: r.liquidado_en ?? null,
+      liquidadoPor: r.liquidado_por ?? null,
+      liquidacionRef: r.liquidacion_ref ?? null,
       negocio: {
         id: r.negocio_id,
         nombre: r.negocio_nombre,
         whatsapp: r.negocio_whatsapp,
+        yape: r.negocio_yape ?? null,
         direccion: r.negocio_direccion,
       },
       oferta: {

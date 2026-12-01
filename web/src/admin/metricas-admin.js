@@ -41,7 +41,8 @@ export function calcularDashboardAdmin(pedidos = [], comercios = [], periodo = '
   let noConcretados = 0;
   let expirados = 0;
 
-  const porComercio = new Map();
+  const pendientesPorComercio = new Map();
+  const pagadasPorLote = new Map();
 
   for (const p of filtrados) {
     const monto = Number(p.precio || 0);
@@ -51,20 +52,56 @@ export function calcularDashboardAdmin(pedidos = [], comercios = [], periodo = '
 
       const negId = p.negocio?.id || p.negocioId || p.negocio_id || p.negocio?.nombre || p.negocioNombre || 'desconocido';
       const comercioRef = mapaComercios.get(negId);
-      const existente = porComercio.get(negId) || {
-        negocioId: negId,
-        negocioNombre: p.negocio?.nombre || p.negocioNombre || comercioRef?.nombre || 'Comercio aliado',
-        negocioYape: comercioRef?.yape || p.negocio?.yape || p.negocioYape || null,
-        negocioWhatsapp: comercioRef?.whatsapp || p.negocio?.whatsapp || p.negocioWhatsapp || null,
-        raciones: 0,
-        montoBruto: 0,
-        comisionJama: 0,
-        montoNetoTransferir: 0,
-      };
-      existente.raciones += 1;
-      existente.montoBruto = Number((existente.montoBruto + monto).toFixed(2));
-      existente.montoNetoTransferir = existente.montoBruto;
-      porComercio.set(negId, existente);
+      const negocioNombre = p.negocio?.nombre || p.negocioNombre || comercioRef?.nombre || 'Comercio aliado';
+      const negocioYape = comercioRef?.yape || p.negocio?.yape || p.negocioYape || null;
+      const negocioWhatsapp = comercioRef?.whatsapp || p.negocio?.whatsapp || p.negocioWhatsapp || null;
+
+      const liquidadoEn = p.liquidadoEn || p.liquidado_en || null;
+      const liquidacionRef = p.liquidacionRef || p.liquidacion_ref || null;
+
+      if (liquidadoEn) {
+        const claveLote = `${negId}::${liquidadoEn}::${liquidacionRef || ''}`;
+        const lote = pagadasPorLote.get(claveLote) || {
+          claveLote,
+          negocioId: negId,
+          negocioNombre,
+          negocioYape,
+          negocioWhatsapp,
+          estado: 'PAGADA',
+          liquidadoEn,
+          liquidacionRef,
+          raciones: 0,
+          codigos: [],
+          montoBruto: 0,
+          comisionJama: 0,
+          montoNetoTransferir: 0,
+        };
+        lote.raciones += 1;
+        if (p.codigo) lote.codigos.push(p.codigo);
+        lote.montoBruto = Number((lote.montoBruto + monto).toFixed(2));
+        lote.montoNetoTransferir = lote.montoBruto;
+        pagadasPorLote.set(claveLote, lote);
+      } else {
+        const existente = pendientesPorComercio.get(negId) || {
+          negocioId: negId,
+          negocioNombre,
+          negocioYape,
+          negocioWhatsapp,
+          estado: 'PENDIENTE',
+          liquidadoEn: null,
+          liquidacionRef: null,
+          raciones: 0,
+          codigos: [],
+          montoBruto: 0,
+          comisionJama: 0,
+          montoNetoTransferir: 0,
+        };
+        existente.raciones += 1;
+        if (p.codigo) existente.codigos.push(p.codigo);
+        existente.montoBruto = Number((existente.montoBruto + monto).toFixed(2));
+        existente.montoNetoTransferir = existente.montoBruto;
+        pendientesPorComercio.set(negId, existente);
+      }
     } else if (p.estado === 'RESERVADO') {
       porValidarCount += 1;
       porValidarMonto += monto;
@@ -78,7 +115,12 @@ export function calcularDashboardAdmin(pedidos = [], comercios = [], periodo = '
   const totalResueltos = racionesRescatadas + noConcretados + expirados;
   const tasaConversion = totalResueltos > 0 ? Number(((racionesRescatadas / totalResueltos) * 100).toFixed(1)) : 0;
 
-  const liquidaciones = Array.from(porComercio.values()).sort((a, b) => b.montoNetoTransferir - a.montoNetoTransferir);
+  const liquidacionesPendientes = Array.from(pendientesPorComercio.values()).sort(
+    (a, b) => b.montoNetoTransferir - a.montoNetoTransferir
+  );
+  const liquidacionesPagadas = Array.from(pagadasPorLote.values()).sort(
+    (a, b) => new Date(b.liquidadoEn).getTime() - new Date(a.liquidadoEn).getTime()
+  );
 
   return {
     periodo,
@@ -94,7 +136,9 @@ export function calcularDashboardAdmin(pedidos = [], comercios = [], periodo = '
     aguaPreservadaLitros: racionesRescatadas * LITROS_AGUA_POR_RACION,
     comerciosActivos: comercios.filter((c) => c.estado === 'ACTIVO').length,
     comerciosPendientes: comercios.filter((c) => c.estado === 'PENDIENTE').length,
-    liquidaciones,
+    liquidaciones: liquidacionesPendientes,
+    liquidacionesPendientes,
+    liquidacionesPagadas,
   };
 }
 
@@ -107,7 +151,17 @@ function escaparCsv(valor) {
 }
 
 export function generarCsvPedidos(pedidos = []) {
-  const cabecera = ['Codigo', 'Estado', 'Precio_PEN', 'Comercio', 'Oferta', 'Fecha_Reserva', 'Expira_En'];
+  const cabecera = [
+    'Codigo',
+    'Estado',
+    'Precio_PEN',
+    'Comercio',
+    'Oferta',
+    'Fecha_Reserva',
+    'Expira_En',
+    'Liquidado_En',
+    'Referencia_Liquidacion',
+  ];
   const filas = pedidos.map((p) =>
     [
       p.codigo,
@@ -117,6 +171,8 @@ export function generarCsvPedidos(pedidos = []) {
       p.oferta?.titulo || p.ofertaTitulo || '',
       p.creadoEn || '',
       p.expiraEn || '',
+      p.liquidadoEn || p.liquidado_en || '',
+      p.liquidacionRef || p.liquidacion_ref || '',
     ]
       .map(escaparCsv)
       .join(',')
@@ -125,16 +181,32 @@ export function generarCsvPedidos(pedidos = []) {
 }
 
 export function generarCsvLiquidaciones(liquidaciones = []) {
-  const cabecera = ['Comercio', 'Yape', 'WhatsApp', 'Raciones_Vendidas', 'Monto_Bruto_PEN', 'Comision_JAMA', 'Neto_Transferir_PEN'];
+  const cabecera = [
+    'Comercio',
+    'Yape',
+    'WhatsApp',
+    'Estado_Liquidacion',
+    'Raciones_Vendidas',
+    'Codigos',
+    'Monto_Bruto_PEN',
+    'Comision_JAMA',
+    'Neto_Transferir_PEN',
+    'Liquidado_En',
+    'Referencia_Yape',
+  ];
   const filas = liquidaciones.map((l) =>
     [
       l.negocioNombre,
       l.negocioYape || 'Sin Yape',
       l.negocioWhatsapp || '',
+      l.estado || 'PENDIENTE',
       l.raciones,
+      Array.isArray(l.codigos) ? l.codigos.join(' ') : '',
       l.montoBruto.toFixed(2),
       l.comisionJama.toFixed(2),
       l.montoNetoTransferir.toFixed(2),
+      l.liquidadoEn || '',
+      l.liquidacionRef || '',
     ]
       .map(escaparCsv)
       .join(',')

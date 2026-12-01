@@ -2,6 +2,8 @@
   --lima: #d4dc31;
   --lima-suave: #f1f4c4;
   --azul-marino: #1e2b4d;
+  --azul: #1e2b4d;
+  --naranja: #e06d1f;
   --crema: #faf8ef;
   --blanco: #ffffff;
   --gris-texto: #5b6478;
@@ -2119,7 +2121,7 @@ body {
 }
 
 .catalogo-orden__btn--activo {
-  background: var(--azul);
+  background: var(--azul-marino);
   color: #ffffff;
-  border-color: var(--azul);
+  border-color: var(--azul-marino);
 }

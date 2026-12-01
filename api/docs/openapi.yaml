@@ -550,6 +550,33 @@ paths:
         '204':
           description: Pedido validado exitosamente
 
+  /admin/liquidaciones:
+    post:
+      tags: [Administración y Concierge]
+      summary: Registrar liquidación Yape a un comercio aliado (RN-11)
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [negocioId]
+              properties:
+                negocioId: { type: string, format: uuid }
+                referencia: { type: string, nullable: true, description: Número de operación o nota Yape opcional }
+                codigos:
+                  type: array
+                  items: { type: string }
+                  description: Lista exacta de códigos VENDIDOS pendientes a liquidar
+      responses:
+        '200':
+          description: Liquidación registrada exitosamente
+        '400':
+          description: Parámetros inválidos
+        '409':
+          description: No hay ventas pendientes de liquidar o ya fueron liquidadas
+
   /cron/expirar-reservas:
     get:
       tags: [Tareas Programadas]

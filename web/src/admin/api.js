@@ -93,3 +93,15 @@ export async function subirFotoOfertaAdmin(token, negocioId, archivo) {
   });
   return manejarRespuestaAdmin(respuesta, 'Error al subir la foto');
 }
+
+export async function liquidarComercioAdmin(token, { negocioId, referencia = null, codigos = null }) {
+  const respuesta = await fetch(`${API_URL}/admin/liquidaciones`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ negocioId, referencia, codigos }),
+  });
+  return manejarRespuestaAdmin(respuesta, 'Error al registrar la liquidación');
+}

@@ -517,24 +517,24 @@
 }
 
 .admin-btn-publicar-asistida {
-  background: var(--naranja);
-  color: var(--blanco);
+  background: var(--naranja, #e06d1f);
+  color: #ffffff;
   border: none;
   font-family: inherit;
   font-size: 13px;
   font-weight: 800;
-  padding: 8px 14px;
-  border-radius: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-top: 6px;
-  transition: opacity 0.15s ease;
+  transition: background 0.15s ease;
 }
 
 .admin-btn-publicar-asistida:hover {
-  opacity: 0.9;
+  background: #c55b14;
 }
 
 /* Modal de Publicación Asistida */
@@ -1011,4 +1011,78 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.admin-liq-card__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-liq-card__codigos {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--gris-texto);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.admin-liq-card__btn-pagar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: none;
+  background: #15803d;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.admin-liq-card__btn-pagar:hover {
+  background: #166534;
+}
+
+.admin-liq-card__btn-pagar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-liq-card--pagada {
+  background: #f8fafc;
+  border-color: #d1fae5;
+}
+
+.admin-liq-resumen-modal {
+  background: #f8fafc;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-modal__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.admin-modal__acciones .panel-boton--primario {
+  flex: 1 1 200px;
+  min-height: 46px;
+  white-space: nowrap;
+}
+
+.admin-modal__acciones .panel-boton--secundario {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 0 18px;
 }

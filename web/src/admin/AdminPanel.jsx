@@ -22,9 +22,11 @@ import {
   resolverPedidoAdmin,
   publicarOfertaAdmin,
   subirFotoOfertaAdmin,
+  liquidarComercioAdmin,
 } from './api.js';
 import {
   calcularDashboardAdmin,
+  filtrarPedidosPorPeriodo,
   generarCsvPedidos,
   generarCsvLiquidaciones,
 } from './metricas-admin.js';
@@ -32,10 +34,32 @@ import { optimizarImagenAWebp } from '../compartido/optimizarImagen.js';
 import logoJama from '../assets/jama-logo.png';
 import './admin.css';
 
+const ETIQUETAS_PERIODO = {
+  hoy: 'Hoy',
+  semana: 'Últimos 7 días',
+  mes: 'Últimos 30 días',
+  historico: 'Histórico',
+};
+
+function formatearFechaHora(iso) {
+  if (!iso) return '—';
+  const fecha = new Date(iso);
+  if (Number.isNaN(fecha.getTime())) return '—';
+  const diaMes = fecha.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' });
+  const hora = fecha.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+  return `${diaMes} · ${hora}`;
+}
+
 export default function AdminPanel({ token, admin, onLogout }) {
   const [pestana, setPestana] = useState('PENDIENTE');
   const [periodoDashboard, setPeriodoDashboard] = useState('historico');
+  const [subVistaLiq, setSubVistaLiq] = useState('PENDIENTES');
   const [yapeCopiadoId, setYapeCopiadoId] = useState(null);
+  const [liqParaConfirmar, setLiqParaConfirmar] = useState(null);
+  const [referenciaLiq, setReferenciaLiq] = useState('');
+  const [procesandoLiq, setProcesandoLiq] = useState(false);
+  const [errorLiq, setErrorLiq] = useState(null);
+  const [avisoLiqExitosa, setAvisoLiqExitosa] = useState(null);
   const [solicitudes, setSolicitudes] = useState([]);
   const [pedidos, setPedidos] = useState([]);
   const [filtroPedidos, setFiltroPedidos] = useState('TODOS');
@@ -263,10 +287,63 @@ export default function AdminPanel({ token, admin, onLogout }) {
     let texto = '';
     if (tipoAviso === 'APROBACION') {
       texto = `¡Hola ${negocio.nombre}! 🎉 Te saludamos del equipo de JAMA.\n\nTu solicitud ha sido APROBADA. Ya puedes ingresar a tu panel móvil para publicar tus ofertas del día:\n👉 https://jama.pe/panel\n\nTu correo de acceso: ${negocio.email}`;
+    } else if (tipoAviso === 'CONTACTO') {
+      texto = `¡Hola ${negocio.nombre}! Te escribimos del equipo de operaciones de JAMA Huamanga.`;
     } else {
       texto = `Hola ${negocio.nombre}, te saludamos del equipo de JAMA.\n\nRevisamos tu solicitud de registro y por el momento no pudimos activarla.\nMotivo: ${motivo || negocio.motivoEstado || 'Datos no verificados'}.\n\nCualquier consulta puedes responder a este mensaje.`;
     }
     return `https://wa.me/${celular}?text=${encodeURIComponent(texto)}`;
+  }
+
+  function enlaceConstanciaLiquidacion(liq) {
+    const cel = String(liq.negocioWhatsapp || '').replace(/\D/g, '');
+    if (!cel) return null;
+    const numero = cel.startsWith('51') ? cel : `51${cel}`;
+    const monto = Number(liq.montoNetoTransferir || 0).toFixed(2);
+    const listaCodigos = Array.isArray(liq.codigos) && liq.codigos.length > 0 ? liq.codigos.join(', ') : 'pedidos validados';
+    const lineaRef = liq.liquidacionRef ? `\n🧾 Referencia Yape: ${liq.liquidacionRef}` : '';
+    const texto = `¡Hola ${liq.negocioNombre}! 👋 Te confirmamos desde JAMA Huamanga que acabamos de transferirte *S/ ${monto}* por Yape correspondiente a ${liq.raciones} ${liq.raciones === 1 ? 'ración vendida' : 'raciones vendidas'} (códigos: ${listaCodigos}).${lineaRef}\n\n¡Gracias por salvar comida con JAMA! 🌱`;
+    return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+  }
+
+  async function handleConfirmarLiquidacion(e) {
+    e.preventDefault();
+    if (!liqParaConfirmar) return;
+    setProcesandoLiq(true);
+    setErrorLiq(null);
+    try {
+      const res = await liquidarComercioAdmin(token, {
+        negocioId: liqParaConfirmar.negocioId,
+        referencia: referenciaLiq.trim() || null,
+        codigos: liqParaConfirmar.codigos,
+      });
+      const codigosSet = new Set(res.codigosLiquidados || liqParaConfirmar.codigos || []);
+      setPedidos((prev) =>
+        prev.map((p) =>
+          p.estado === 'VENDIDO' && codigosSet.has(p.codigo)
+            ? {
+                ...p,
+                liquidadoEn: res.liquidadoEn,
+                liquidacionRef: res.liquidacionRef ?? null,
+              }
+            : p
+        )
+      );
+      setAvisoLiqExitosa({
+        ...liqParaConfirmar,
+        montoNetoTransferir: res.montoTotalLiquidado,
+        raciones: res.cantidadLiquidada,
+        codigos: res.codigosLiquidados,
+        liquidadoEn: res.liquidadoEn,
+        liquidacionRef: res.liquidacionRef ?? null,
+      });
+      setLiqParaConfirmar(null);
+      setReferenciaLiq('');
+    } catch (err) {
+      setErrorLiq(err.message || 'No se pudo registrar la liquidación.');
+    } finally {
+      setProcesandoLiq(false);
+    }
   }
 
   function enlaceWhatsappTiendaPedido(p) {
@@ -438,6 +515,11 @@ export default function AdminPanel({ token, admin, onLogout }) {
             onClick={() => setPestana('LIQUIDACIONES')}
           >
             Liquidaciones & CSV
+            {dashboard.liquidacionesPendientes.length > 0 && (
+              <span className="admin-pestana__contador" style={{ background: '#15803d', color: '#fff' }}>
+                {dashboard.liquidacionesPendientes.length}
+              </span>
+            )}
           </button>
 
           <button
@@ -461,14 +543,14 @@ export default function AdminPanel({ token, admin, onLogout }) {
           <div className="panel-estado">Cargando panel concierge...</div>
         ) : pestana === 'LIQUIDACIONES' ? (
           /* ==========================================================================
-             PESTAÑA LIQUIDACIONES A COMERCIOS Y EXPORTACIÓN CSV (TESIS / OPERACIÓN)
+             PESTAÑA LIQUIDACIONES A COMERCIOS Y EXPORTACIÓN CSV (OPERACIÓN)
              ========================================================================== */
           <section className="admin-liquidaciones">
             <div className="admin-liquidaciones__acciones">
               <div>
                 <h3 className="admin-liquidaciones__titulo">Liquidación Concierge a Comercios</h3>
                 <p className="admin-liquidaciones__desc">
-                  Montos de pedidos validados (`VENDIDO`) listos para transferir por Yape a cada tienda (comisión JAMA: S/ 0.00 en piloto).
+                  Montos de ventas validadas listos para transferir por Yape a cada tienda (comisión JAMA: S/ 0.00 en piloto).
                 </p>
               </div>
               <div className="admin-liquidaciones__exportar">
@@ -477,7 +559,10 @@ export default function AdminPanel({ token, admin, onLogout }) {
                   className="admin-btn-csv press"
                   onClick={() =>
                     descargarCsv(
-                      generarCsvLiquidaciones(dashboard.liquidaciones),
+                      generarCsvLiquidaciones([
+                        ...dashboard.liquidacionesPendientes,
+                        ...dashboard.liquidacionesPagadas,
+                      ]),
                       `jama-liquidaciones-${periodoDashboard}.csv`
                     )
                   }
@@ -488,47 +573,179 @@ export default function AdminPanel({ token, admin, onLogout }) {
                   type="button"
                   className="admin-btn-csv admin-btn-csv--secundario press"
                   onClick={() =>
-                    descargarCsv(generarCsvPedidos(pedidos), `jama-pedidos-${periodoDashboard}.csv`)
+                    descargarCsv(
+                      generarCsvPedidos(filtrarPedidosPorPeriodo(pedidos, periodoDashboard)),
+                      `jama-pedidos-${periodoDashboard}.csv`
+                    )
                   }
                 >
-                  <Download size={15} /> CSV Pedidos (Tesis)
+                  <Download size={15} /> CSV Pedidos (Detalle)
                 </button>
               </div>
             </div>
 
-            {dashboard.liquidaciones.length === 0 ? (
+            {avisoLiqExitosa && (
+              <div
+                style={{
+                  background: '#dcfce7',
+                  border: '1px solid #86efac',
+                  color: '#14532d',
+                  padding: '12px 16px',
+                  borderRadius: 12,
+                  marginBottom: 14,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
+                <div style={{ fontSize: 13.5, fontWeight: 700 }}>
+                  ✅ Liquidación registrada para <strong>{avisoLiqExitosa.negocioNombre}</strong> (S/{' '}
+                  {Number(avisoLiqExitosa.montoNetoTransferir || 0).toFixed(2)}).
+                </div>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  {enlaceConstanciaLiquidacion(avisoLiqExitosa) && (
+                    <a
+                      href={enlaceConstanciaLiquidacion(avisoLiqExitosa)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="admin-btn-whatsapp press"
+                      style={{ padding: '7px 12px', fontSize: 12.5 }}
+                    >
+                      <MessageCircle size={15} /> Enviar constancia por WhatsApp
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    className="admin-liq-card__copiar"
+                    onClick={() => setAvisoLiqExitosa(null)}
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="admin-subfiltros" role="tablist" aria-label="Estado de liquidaciones">
+              <button
+                type="button"
+                className={`admin-subfiltro-btn ${subVistaLiq === 'PENDIENTES' ? 'admin-subfiltro-btn--activo' : ''}`}
+                onClick={() => setSubVistaLiq('PENDIENTES')}
+              >
+                Por liquidar ({dashboard.liquidacionesPendientes.length})
+              </button>
+              <button
+                type="button"
+                className={`admin-subfiltro-btn ${subVistaLiq === 'PAGADAS' ? 'admin-subfiltro-btn--activo' : ''}`}
+                onClick={() => setSubVistaLiq('PAGADAS')}
+              >
+                Pagadas / Historial ({dashboard.liquidacionesPagadas.length})
+              </button>
+            </div>
+
+            {subVistaLiq === 'PENDIENTES' ? (
+              dashboard.liquidacionesPendientes.length === 0 ? (
+                <div className="admin-vacio">
+                  <p>
+                    No hay montos pendientes por liquidar en el período seleccionado (
+                    {ETIQUETAS_PERIODO[periodoDashboard] || periodoDashboard}).
+                  </p>
+                </div>
+              ) : (
+                <div className="admin-liquidaciones__lista">
+                  {dashboard.liquidacionesPendientes.map((liq) => (
+                    <article key={liq.negocioId} className="admin-liq-card">
+                      <div className="admin-liq-card__info">
+                        <h4 className="admin-liq-card__nombre">{liq.negocioNombre}</h4>
+                        <span className="admin-liq-card__meta">
+                          {liq.raciones} {liq.raciones === 1 ? 'ración vendida' : 'raciones vendidas'} · Yape:{' '}
+                          <strong>{liq.negocioYape || 'No registrado'}</strong>
+                        </span>
+                        {liq.codigos?.length > 0 && (
+                          <div className="admin-liq-card__codigos">Códigos: {liq.codigos.join(', ')}</div>
+                        )}
+                      </div>
+                      <div className="admin-liq-card__derecha">
+                        <div className="admin-liq-card__monto">
+                          <span>Neto a transferir</span>
+                          <strong>S/ {liq.montoNetoTransferir.toFixed(2)}</strong>
+                        </div>
+                        <div className="admin-liq-card__acciones">
+                          {liq.negocioYape && (
+                            <button
+                              type="button"
+                              className="admin-liq-card__copiar"
+                              onClick={() => handleCopiarYapeLiquidacion(liq.negocioId, liq.negocioYape)}
+                            >
+                              {yapeCopiadoId === liq.negocioId ? <Check size={14} /> : <Copy size={14} />}
+                              <span>{yapeCopiadoId === liq.negocioId ? 'Copiado' : 'Copiar Yape'}</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="admin-liq-card__btn-pagar press"
+                            onClick={() => {
+                              setLiqParaConfirmar(liq);
+                              setReferenciaLiq('');
+                              setErrorLiq(null);
+                            }}
+                          >
+                            <Check size={14} /> Registrar pago Yape
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )
+            ) : dashboard.liquidacionesPagadas.length === 0 ? (
               <div className="admin-vacio">
-                <p>No hay ventas validadas en el período seleccionado ({periodoDashboard}).</p>
+                <p>
+                  Aún no hay liquidaciones pagadas en el período seleccionado (
+                  {ETIQUETAS_PERIODO[periodoDashboard] || periodoDashboard}).
+                </p>
               </div>
             ) : (
               <div className="admin-liquidaciones__lista">
-                {dashboard.liquidaciones.map((liq) => (
-                  <article key={liq.negocioId} className="admin-liq-card">
-                    <div className="admin-liq-card__info">
-                      <h4 className="admin-liq-card__nombre">{liq.negocioNombre}</h4>
-                      <span className="admin-liq-card__meta">
-                        {liq.raciones} {liq.raciones === 1 ? 'ración vendida' : 'raciones vendidas'} · Yape:{' '}
-                        <strong>{liq.negocioYape || 'No registrado'}</strong>
-                      </span>
-                    </div>
-                    <div className="admin-liq-card__derecha">
-                      <div className="admin-liq-card__monto">
-                        <span>Neto a transferir</span>
-                        <strong>S/ {liq.montoNetoTransferir.toFixed(2)}</strong>
+                {dashboard.liquidacionesPagadas.map((liq) => {
+                  const linkConstancia = enlaceConstanciaLiquidacion(liq);
+                  return (
+                    <article key={liq.claveLote} className="admin-liq-card admin-liq-card--pagada">
+                      <div className="admin-liq-card__info">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <h4 className="admin-liq-card__nombre" style={{ margin: 0 }}>{liq.negocioNombre}</h4>
+                          <span className="admin-badge-estado admin-badge-estado--activo">PAGADO</span>
+                        </div>
+                        <span className="admin-liq-card__meta">
+                          {liq.raciones} {liq.raciones === 1 ? 'ración' : 'raciones'} · Pagado:{' '}
+                          <strong>{formatearFechaHora(liq.liquidadoEn)}</strong>
+                          {liq.liquidacionRef ? ` · Ref: ${liq.liquidacionRef}` : ''}
+                        </span>
+                        {liq.codigos?.length > 0 && (
+                          <div className="admin-liq-card__codigos">Códigos: {liq.codigos.join(', ')}</div>
+                        )}
                       </div>
-                      {liq.negocioYape && (
-                        <button
-                          type="button"
-                          className="admin-liq-card__copiar"
-                          onClick={() => handleCopiarYapeLiquidacion(liq.negocioId, liq.negocioYape)}
-                        >
-                          {yapeCopiadoId === liq.negocioId ? <Check size={14} /> : <Copy size={14} />}
-                          <span>{yapeCopiadoId === liq.negocioId ? 'Copiado' : 'Copiar Yape'}</span>
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                ))}
+                      <div className="admin-liq-card__derecha">
+                        <div className="admin-liq-card__monto">
+                          <span>Transferido</span>
+                          <strong>S/ {liq.montoNetoTransferir.toFixed(2)}</strong>
+                        </div>
+                        {linkConstancia && (
+                          <a
+                            href={linkConstancia}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="admin-btn-whatsapp press"
+                            style={{ padding: '7px 12px', fontSize: 12 }}
+                          >
+                            <MessageCircle size={14} /> Constancia WhatsApp
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -583,6 +800,13 @@ export default function AdminPanel({ token, admin, onLogout }) {
               >
                 Validados / Vendidos ({pedidos.filter((p) => p.estado === 'VENDIDO').length})
               </button>
+              <button
+                type="button"
+                className={`admin-subfiltro-btn ${filtroPedidos === 'EXPIRADO' ? 'admin-subfiltro-btn--activo' : ''}`}
+                onClick={() => setFiltroPedidos('EXPIRADO')}
+              >
+                Expirados ({pedidos.filter((p) => p.estado === 'EXPIRADO').length})
+              </button>
             </div>
 
             {pedidosFiltrados.length === 0 ? (
@@ -614,6 +838,14 @@ export default function AdminPanel({ token, admin, onLogout }) {
                           >
                             {pedido.estado === 'RESERVADO' ? 'PENDIENTE DE YAPE' : pedido.estado}
                           </span>
+                          {esVendido && (pedido.liquidadoEn || pedido.liquidado_en) && (
+                            <span
+                              className="admin-badge-estado admin-badge-estado--activo"
+                              style={{ background: '#ecfdf5', color: '#047857', borderColor: '#a7f3d0' }}
+                            >
+                              LIQUIDADO
+                            </span>
+                          )}
                         </div>
                         <div className="admin-tarjeta-pedido__monto">
                           S/ {Number(pedido.precio || 0).toFixed(2)}
@@ -639,14 +871,14 @@ export default function AdminPanel({ token, admin, onLogout }) {
                           <span className="admin-tarjeta-pedido__etiqueta">Reservado</span>
                           <span className="admin-tarjeta-pedido__valor">
                             <Clock size={13} style={{ display: 'inline', marginRight: 4 }} />
-                            {new Date(pedido.creadoEn).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })}
+                            {formatearFechaHora(pedido.creadoEn)}
                           </span>
                         </div>
 
                         <div className="admin-tarjeta-pedido__item">
                           <span className="admin-tarjeta-pedido__etiqueta">Vence Reserva</span>
                           <span className="admin-tarjeta-pedido__valor" style={{ color: esReservado ? '#b91c1c' : '#64748b' }}>
-                            {new Date(pedido.expiraEn).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })}
+                            {formatearFechaHora(pedido.expiraEn)}
                           </span>
                         </div>
                       </div>
@@ -657,39 +889,41 @@ export default function AdminPanel({ token, admin, onLogout }) {
                         </div>
                       )}
 
-                      <div className="admin-tarjeta-pedido__acciones">
-                        {esReservado && (
-                          <button
-                            type="button"
-                            className="admin-btn-validar press"
-                            onClick={() => handleValidarPago(pedido)}
-                            disabled={procesandoPedidoCodigo === pedido.codigo}
-                          >
-                            <Check size={16} /> Validar pago Yape (Marcar pagado)
-                          </button>
-                        )}
+                      {(esReservado || esVendido) && (
+                        <div className="admin-tarjeta-pedido__acciones">
+                          {esReservado && (
+                            <button
+                              type="button"
+                              className="admin-btn-validar press"
+                              onClick={() => handleValidarPago(pedido)}
+                              disabled={procesandoPedidoCodigo === pedido.codigo}
+                            >
+                              <Check size={16} /> Validar pago Yape (Marcar pagado)
+                            </button>
+                          )}
 
-                        <a
-                          href={enlaceWhatsappTiendaPedido(pedido)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="admin-btn-whatsapp press"
-                        >
-                          <MessageCircle size={16} /> Avisar a tienda por WhatsApp
-                        </a>
-
-                        {esReservado && (
-                          <button
-                            type="button"
-                            className="admin-btn-rechazar press"
-                            onClick={() => handleCancelarPedido(pedido)}
-                            disabled={procesandoPedidoCodigo === pedido.codigo}
-                            style={{ padding: '8px 12px', fontSize: 12.5 }}
+                          <a
+                            href={enlaceWhatsappTiendaPedido(pedido)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="admin-btn-whatsapp press"
                           >
-                            <X size={14} /> Cancelar reserva
-                          </button>
-                        )}
-                      </div>
+                            <MessageCircle size={16} /> Avisar a tienda por WhatsApp
+                          </a>
+
+                          {esReservado && (
+                            <button
+                              type="button"
+                              className="admin-btn-rechazar press"
+                              onClick={() => handleCancelarPedido(pedido)}
+                              disabled={procesandoPedidoCodigo === pedido.codigo}
+                              style={{ padding: '8px 12px', fontSize: 12.5 }}
+                            >
+                              <X size={14} /> Cancelar reserva
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -875,13 +1109,14 @@ export default function AdminPanel({ token, admin, onLogout }) {
                         </button>
 
                         <a
-                          href={enlaceWhatsApp(negocio, 'APROBACION')}
+                          href={enlaceWhatsApp(negocio, resExito?.estado === 'ACTIVO' ? 'APROBACION' : 'CONTACTO')}
                           target="_blank"
                           rel="noreferrer"
                           className="admin-btn-whatsapp press"
                           style={{ marginTop: 6 }}
                         >
-                          <MessageCircle size={16} /> Avisar por WhatsApp
+                          <MessageCircle size={16} />{' '}
+                          {resExito?.estado === 'ACTIVO' ? 'Enviar bienvenida por WhatsApp' : 'Escribir por WhatsApp'}
                         </a>
                       </div>
                     )}
@@ -1036,11 +1271,10 @@ export default function AdminPanel({ token, admin, onLogout }) {
                 />
               </div>
 
-              <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+              <div className="admin-modal__acciones">
                 <button
                   type="submit"
                   className="panel-boton panel-boton--primario"
-                  style={{ flex: 1, minHeight: 46 }}
                   disabled={subiendoOferta}
                 >
                   {subiendoOferta ? 'Publicando oferta...' : 'Publicar oferta en vitrina'}
@@ -1050,6 +1284,97 @@ export default function AdminPanel({ token, admin, onLogout }) {
                   className="panel-boton panel-boton--secundario"
                   onClick={() => setNegocioParaPublicar(null)}
                   disabled={subiendoOferta}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================================
+          MODAL DE CONFIRMACIÓN DE LIQUIDACIÓN YAPE A COMERCIO (RN-11)
+          ========================================================================== */}
+      {liqParaConfirmar && (
+        <div
+          className="admin-modal-overlay"
+          onClick={() => !procesandoLiq && setLiqParaConfirmar(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-modal-liq"
+        >
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="admin-modal__cerrar"
+              onClick={() => !procesandoLiq && setLiqParaConfirmar(null)}
+              aria-label="Cerrar modal"
+            >
+              <X size={18} />
+            </button>
+
+            <h3 id="titulo-modal-liq" className="admin-modal__titulo">
+              Registrar pago Yape al comercio
+            </h3>
+            <p className="admin-modal__subtitulo">
+              Al confirmar, estos pedidos pasarán a <strong>Pagadas / Historial</strong> para evitar dobles pagos.
+            </p>
+
+            <div className="admin-liq-resumen-modal">
+              <div>
+                <strong>Comercio:</strong> {liqParaConfirmar.negocioNombre}
+              </div>
+              <div>
+                <strong>Yape destino:</strong> {liqParaConfirmar.negocioYape || 'No registrado'}
+              </div>
+              <div>
+                <strong>Monto transferido:</strong>{' '}
+                <span style={{ color: '#15803d', fontWeight: 900 }}>
+                  S/ {Number(liqParaConfirmar.montoNetoTransferir || 0).toFixed(2)}
+                </span>{' '}
+                ({liqParaConfirmar.raciones} {liqParaConfirmar.raciones === 1 ? 'ración' : 'raciones'})
+              </div>
+              {liqParaConfirmar.codigos?.length > 0 && (
+                <div>
+                  <strong>Códigos incluidos:</strong> {liqParaConfirmar.codigos.join(', ')}
+                </div>
+              )}
+            </div>
+
+            {errorLiq && (
+              <div className="panel-aviso panel-aviso--error" style={{ marginBottom: 14 }}>
+                {errorLiq}
+              </div>
+            )}
+
+            <form onSubmit={handleConfirmarLiquidacion}>
+              <div className="admin-form-grupo">
+                <label htmlFor="liq-ref">N.º de operación o referencia Yape (opcional)</label>
+                <input
+                  id="liq-ref"
+                  type="text"
+                  maxLength={80}
+                  className="admin-form-input"
+                  placeholder="Ej. OP-458921 o Yape 17:30"
+                  value={referenciaLiq}
+                  onChange={(e) => setReferenciaLiq(e.target.value)}
+                />
+              </div>
+
+              <div className="admin-modal__acciones">
+                <button
+                  type="submit"
+                  className="panel-boton panel-boton--primario"
+                  disabled={procesandoLiq}
+                >
+                  {procesandoLiq ? 'Registrando pago...' : 'Confirmar pago y marcar liquidado'}
+                </button>
+                <button
+                  type="button"
+                  className="panel-boton panel-boton--secundario"
+                  onClick={() => setLiqParaConfirmar(null)}
+                  disabled={procesandoLiq}
                 >
                   Cancelar
                 </button>

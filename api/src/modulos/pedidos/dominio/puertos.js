@@ -28,6 +28,11 @@ export class CodigoCanjeRepository {
   async obtenerMetricas(negocioId, { desde, hasta }) {
     throw new Error('CodigoCanjeRepository.obtenerMetricas() no implementado');
   }
+
+  // eslint-disable-next-line no-unused-vars
+  async listarVendidosPendientesDeLiquidar(negocioId, codigos, tx) {
+    throw new Error('CodigoCanjeRepository.listarVendidosPendientesDeLiquidar() no implementado');
+  }
 }
 
 /** Lo que Pedidos necesita de Ofertas, sin conocer su dominio. */

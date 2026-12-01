@@ -10,7 +10,20 @@ export const EstadoCodigo = Object.freeze({
 const MINUTOS_RESERVA = 30;
 
 export class CodigoCanje {
-  constructor({ id, codigo, ofertaId, negocioId, estado, creadoEn, expiraEn, historial, precio }) {
+  constructor({
+    id,
+    codigo,
+    ofertaId,
+    negocioId,
+    estado,
+    creadoEn,
+    expiraEn,
+    historial,
+    precio,
+    liquidadoEn = null,
+    liquidadoPor = null,
+    liquidacionRef = null,
+  }) {
     this.id = id;
     this.codigo = codigo;
     this.ofertaId = ofertaId;
@@ -20,6 +33,9 @@ export class CodigoCanje {
     this.expiraEn = expiraEn;
     this.historial = historial ?? [];
     this.precio = precio;
+    this.liquidadoEn = liquidadoEn;
+    this.liquidadoPor = liquidadoPor;
+    this.liquidacionRef = liquidacionRef;
   }
 
   /**
@@ -71,5 +87,31 @@ export class CodigoCanje {
 
   marcarExpirado(ahora) {
     this.#transicion(EstadoCodigo.EXPIRADO, ahora, 'SISTEMA');
+  }
+
+  estaLiquidado() {
+    return this.liquidadoEn != null;
+  }
+
+  /** RN-11: solo se puede liquidar un pedido VENDIDO una sola vez (evita doble pago al comercio). */
+  marcarLiquidado(ahora, adminId = null, referencia = null) {
+    if (this.estado !== EstadoCodigo.VENDIDO) {
+      throw new ReglaNegocioError(
+        `RN-11: el código ${this.codigo} no puede liquidarse porque está en estado ${this.estado}`
+      );
+    }
+    if (this.estaLiquidado()) {
+      throw new ReglaNegocioError(`RN-11: el código ${this.codigo} ya fue liquidado anteriormente`);
+    }
+    const refLimpia = referencia && String(referencia).trim() ? String(referencia).trim().slice(0, 80) : null;
+    this.liquidadoEn = ahora;
+    this.liquidadoPor = adminId ?? null;
+    this.liquidacionRef = refLimpia;
+    this.historial.push({
+      estado: 'LIQUIDADO',
+      fecha: ahora.toISOString(),
+      actor: 'ADMIN',
+      referencia: refLimpia,
+    });
   }
 }

@@ -252,6 +252,9 @@ erDiagram
         timestamptz creado_en "DEFAULT now()"
         timestamptz expira_en "NOT NULL (creado_en + 30 minutos)"
         jsonb historial "DEFAULT '[]'::jsonb (Auditoría de estados)"
+        timestamptz liquidado_en "nullable (Fecha de pago Yape al comercio, RN-11)"
+        uuid liquidado_por "nullable (ID de administrador)"
+        text liquidacion_ref "nullable (N.º de operación Yape)"
     }
 ```
 
@@ -295,6 +298,9 @@ Registra las reservas atómicas y transacciones de canje de los usuarios.
 - `creado_en` (`TIMESTAMPTZ`, DEFAULT `now()`): Instante de la reserva.
 - `expira_en` (`TIMESTAMPTZ`, NOT NULL): Límite de tolerancia de la reserva (`creado_en + 30 minutos`).
 - `historial` (`JSONB`, NOT NULL): Registro de auditoría con actor, transición y timestamp: `[{"estado": "RESERVADO", "at": "..."}, {"estado": "VENDIDO", "actor": "ADMIN", "at": "..."}]`.
+- `liquidado_en` (`TIMESTAMPTZ`, NULL): Fecha y hora en que JAMA transfirió por Yape el monto al comercio aliado (Migración `007`, `RN-11`).
+- `liquidado_por` (`UUID`, NULL): Identificador del administrador que registró la liquidación.
+- `liquidacion_ref` (`TEXT`, NULL): Número de operación o referencia Yape opcional para conciliación.
 
 #### Tabla: `administradores` (Módulo Propietario: Acceso)
 Aislamiento de credenciales para el equipo de operaciones de JAMA (ADR-011).
@@ -731,6 +737,7 @@ Navegación inferior fija thumb-friendly con 5 secciones:
 | **HU21** (Métricas de impacto)| **RF12** | `ObtenerMetricasNegocio`| `CodigoCanje` | `codigos_canje` | `GET /negocios/me/metricas` | `metricas-negocio.test.js` |
 | **HU22** (Validar Concierge)| **RF15, RF21, RF25** | `ListarSolicitudes`, `ResolverPedido` (`esAdmin`) | `Negocio`, `CodigoCanje` | `negocios`, `codigos_canje` | `GET /admin/negocios`, `PATCH /admin/pedidos/:codigo` | `listar-solicitudes.test.js`, `resolver-pedido-vencido.test.js`|
 | **HU23** (Publicación asistida)| **RF26** | `PublicarOferta` | `Oferta` | `ofertas` | `POST /admin/negocios/:id/ofertas`| `oferta.test.js` |
+| **HU24** (Liquidación Concierge)| **RF28 / RN-11** | `LiquidarComercio` + `metricas-admin.js` | `CodigoCanje` | `codigos_canje` | `POST /admin/liquidaciones` | `liquidar-comercio.test.js` |
 
 ---
 

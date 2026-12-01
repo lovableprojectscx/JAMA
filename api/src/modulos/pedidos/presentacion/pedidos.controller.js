@@ -15,11 +15,19 @@ function serializarPedidoPorConfirmar({ codigoCanje, oferta, minutosRestantes })
 }
 
 export class PedidosController {
-  constructor({ pedirOferta, resolverPedido, listarPedidosPorConfirmar, obtenerMetricasNegocio, codigos }) {
+  constructor({
+    pedirOferta,
+    resolverPedido,
+    listarPedidosPorConfirmar,
+    obtenerMetricasNegocio,
+    liquidarComercio,
+    codigos,
+  }) {
     this.pedirOferta = pedirOferta;
     this.resolverPedido = resolverPedido;
     this.listarPedidosPorConfirmar = listarPedidosPorConfirmar;
     this.obtenerMetricasNegocio = obtenerMetricasNegocio;
+    this.liquidarComercio = liquidarComercio;
     this.codigos = codigos;
   }
 
@@ -68,10 +76,34 @@ export class PedidosController {
   async listarAdmin(req, res, next) {
     try {
       const estado = req.query.estado || null;
-      const limite = req.query.limite ? Number(req.query.limite) : 50;
+      const limiteSolicitado = req.query.limite ? Number(req.query.limite) : 500;
+      const limite = Number.isFinite(limiteSolicitado)
+        ? Math.min(Math.max(Math.trunc(limiteSolicitado), 1), 2000)
+        : 500;
       const pedidos = await this.codigos.listarParaAdmin({ estado, limite });
       return res.status(200).json(pedidos);
     } catch (error) {
+      return next(error);
+    }
+  }
+
+  async liquidarAdmin(req, res, next) {
+    try {
+      const { negocioId, referencia = null, codigos = null } = req.body ?? {};
+      if (!negocioId || typeof negocioId !== 'string') {
+        return res.status(400).json({ error: 'negocioId es obligatorio' });
+      }
+      const resultado = await this.liquidarComercio.ejecutar({
+        negocioId,
+        adminId: req.usuario?.adminId ?? null,
+        referencia,
+        codigos,
+      });
+      return res.status(200).json(resultado);
+    } catch (error) {
+      if (error instanceof ReglaNegocioError) {
+        return res.status(409).json({ error: error.message });
+      }
       return next(error);
     }
   }

@@ -1005,3 +1005,18 @@ encontré y lo corregí en la sesión anterior).
 - **Ordenamiento en `/catalogo` (`ordenar-ofertas.js`):**
   - Selector de orden en vivo: *Destacados*, *Mayor descuento*, *Menor precio* y *Cierra pronto*.
 - **Pruebas Automatizadas:** **14 / 14 pruebas unitarias Frontend PASS** (`horarios.test.js`, `reserva-activa.test.js`, `metricas-admin.test.js`, `ordenar-ofertas.test.js`) + `oxlint` (`0` errores) + `vite build` limpio.
+
+---
+
+## 9. Actualización Etapa 28 (1 de diciembre 2026 · Ciclo Completo de Liquidaciones RN-11 y Correcciones de Auditoría)
+
+- **Migración `007_liquidaciones_comercios.sql` y Backend Clean Architecture (`RN-11`):**
+  - Columnas `liquidado_en`, `liquidado_por` y `liquidacion_ref` + índice parcial `idx_codigos_canje_liquidacion` en `codigos_canje` (sin alterar `EstadoCodigo` ni `RN-07`).
+  - Dominio (`codigo-canje.js`): métodos `estaLiquidado()` y `marcarLiquidado(ahora, adminId, referencia)` con protección estricta contra doble pago.
+  - Caso de uso `LiquidarComercio` + `POST /api/v1/admin/liquidaciones` (JWT `ADMIN`, `SELECT ... FOR UPDATE` sobre los códigos exactos seleccionados).
+  - Elevado el límite por defecto de `GET /api/v1/admin/pedidos` de `50` a `500` (con `negocio.yape` y campos de liquidación) para evitar truncamiento de KPIs/CSV.
+- **Frontend `/admin` y `/catalogo` (Auditoría en vivo):**
+  - Sub-pestañas **`Por liquidar (N)`** y **`Pagadas / Historial (M)`** en `Liquidaciones & CSV`, modal de confirmación con referencia Yape opcional, constancia de pago prellenada por WhatsApp, y filtro de período corregido en `CSV Pedidos (Detalle)`.
+  - Corregidos 2 botones invisibles por variables CSS indefinidas (`--azul` y `--naranja` definidos en `:root`, `.catalogo-orden__btn--activo`, `.barra-reserva-activa__btn` y `.admin-btn-publicar-asistida`) + layout del modal de publicación asistida.
+  - Filtro `Expirados` agregado en `Pedidos`, oculto botón de WhatsApp en pedidos `EXPIRADO`/`NO_CONCRETADO`, fecha `dd/mm · hh:mm` en reservas, badge `LIQUIDADO`, y mensaje neutral en comercios ya activos.
+- **Pruebas Automatizadas:** **147 / 147** pruebas backend PASS (`liquidar-comercio.test.js` + arquitectura) + **15 / 15** pruebas frontend PASS + `oxlint` (`0` errores) + `vite build` limpio.
