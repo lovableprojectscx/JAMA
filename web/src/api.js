@@ -23,9 +23,9 @@ export async function obtenerPerfilPublico(slugOrId) {
 
 export async function pedirOferta(ofertaId) {
   const respuesta = await fetch(`${API_URL}/ofertas/${ofertaId}/pedidos`, { method: 'POST' });
-  const cuerpo = await respuesta.json();
+  const cuerpo = await respuesta.json().catch(() => null);
   if (!respuesta.ok) {
-    const error = new Error(cuerpo.error ?? 'No se pudo generar el pedido');
+    const error = new Error(cuerpo?.error ?? 'No se pudo generar el pedido');
     error.status = respuesta.status;
     throw error;
   }
@@ -38,11 +38,11 @@ export async function registrarSolicitud(datos) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(datos),
   });
-  const cuerpo = await respuesta.json();
+  const cuerpo = await respuesta.json().catch(() => null);
   if (!respuesta.ok) {
-    const error = new Error(cuerpo.error ?? 'No se pudo registrar la solicitud');
+    const error = new Error(cuerpo?.error ?? 'No se pudo registrar la solicitud');
     error.status = respuesta.status;
-    error.campo = cuerpo.campo;
+    error.campo = cuerpo?.campo;
     throw error;
   }
   return cuerpo;

@@ -13,12 +13,13 @@ const PREGUNTAS = [
   },
   {
     pregunta: '¿Cómo y cuándo pago?',
-    respuesta: 'Pagas directamente en el local al recoger, con Yape, Plin o efectivo en mano.',
+    respuesta:
+      'Al generar tu código, yapeas el monto exacto a JAMA (sin comisión) y envías tu captura por WhatsApp para asegurar tu ración antes de pasar a recogerla.',
   },
   {
     pregunta: '¿A qué hora y dónde recojo?',
     respuesta:
-      'En el local del centro, hoy de 6:00 a 7:30 pm. Cada oferta tiene un botón con la ruta exacta en Google Maps.',
+      'En el local indicado antes de la hora límite de la oferta. Cada oferta incluye un botón con la ruta exacta en Google Maps.',
   },
   {
     pregunta: '¿Qué hago con el código de 4 letras?',

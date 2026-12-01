@@ -42,8 +42,14 @@ export default function OfertaCard({ oferta, onPedir, cargando }) {
 
         <div className="oferta-card__badges-flotantes">
           <span className="oferta-card__descuento-pill">-{descuentoVigente}%</span>
-          {oferta.stock <= 3 && oferta.stock > 0 && (
+          {oferta.stock > 0 && oferta.stock <= 3 && (
             <span className="oferta-card__urgencia-pill">¡Quedan {oferta.stock}!</span>
+          )}
+          {oferta.stock > 3 && (
+            <span className="oferta-card__stock-pill">Quedan {oferta.stock}</span>
+          )}
+          {oferta.stock <= 0 && (
+            <span className="oferta-card__urgencia-pill">Agotado</span>
           )}
         </div>
       </div>
@@ -117,9 +123,13 @@ export default function OfertaCard({ oferta, onPedir, cargando }) {
           type="button"
           className="oferta-card__btn-pedir press"
           onClick={() => onPedir(oferta)}
-          disabled={cargando}
+          disabled={cargando || oferta.stock <= 0}
         >
-          {cargando ? 'Apartando...' : `Reservar · ${formatearPrecio(precioVigente)}`}
+          {oferta.stock <= 0
+            ? 'Agotado'
+            : cargando
+              ? 'Apartando...'
+              : `Reservar · ${formatearPrecio(precioVigente)}`}
         </button>
       </div>
     </article>

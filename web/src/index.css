@@ -1844,3 +1844,252 @@ body {
   justify-content: center;
   cursor: pointer;
 }
+
+/* Etapa 25: Badge de stock normal, elipsis limpia, modal compacto y barra de reserva activa */
+.oferta-card__stock-pill {
+  background: rgba(15, 23, 42, 0.82);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+.oferta-card__comercio-direccion {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.oferta-card__comercio-direccion span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.modal-confirmacion--compacto {
+  padding: 18px 16px 16px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal-confirmacion__cabecera--compacta {
+  margin-bottom: 10px;
+}
+
+.modal-confirmacion__titulo-fila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.modal-confirmacion__icono-mini {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef9c3;
+  color: #854d0e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.modal-timer--vencido {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.modal-confirmacion__codigo-caja--compacta {
+  margin: 6px 0 8px;
+  padding: 8px 12px;
+}
+
+.modal-confirmacion__pie-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.modal-confirmacion__btn-descartar {
+  background: none;
+  border: none;
+  color: var(--gris-texto);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.modal-previa__cabecera {
+  text-align: left;
+  margin-bottom: 12px;
+  padding-right: 28px;
+}
+
+.modal-previa__badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.modal-previa__desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--gris-texto);
+  line-height: 1.4;
+}
+
+.modal-previa__ficha {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+
+.modal-previa__foto {
+  width: 76px;
+  height: 76px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.modal-previa__foto--placeholder {
+  background: #e2e8f0;
+  color: var(--azul);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-previa__datos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.modal-previa__precio-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.modal-previa__precio {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--azul);
+}
+
+.modal-previa__tachado {
+  font-size: 12.5px;
+  color: var(--gris-texto);
+  text-decoration: line-through;
+}
+
+.modal-previa__linea {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gris-texto);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.modal-previa__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 12.5px;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.modal-previa__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.barra-reserva-activa {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  z-index: 900;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px;
+  pointer-events: none;
+}
+
+.barra-reserva-activa__btn {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 420px;
+  background: var(--azul);
+  color: #ffffff;
+  border: 2px solid var(--lima, #d4dc31);
+  border-radius: 999px;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+}
+
+.barra-reserva-activa__izq,
+.barra-reserva-activa__der {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.barra-reserva-activa__ver {
+  background: var(--lima, #d4dc31);
+  color: var(--azul);
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 3px 9px;
+  border-radius: 999px;
+}

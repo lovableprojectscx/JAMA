@@ -1,9 +1,16 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { ArrowLeft, Check, Compass, Copy, MapPin, MessageCircle, Search, Store, X } from 'lucide-react';
+import { ArrowLeft, MapPin, Search, X } from 'lucide-react';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import OfertaCard from './components/OfertaCard.jsx';
 import FiltroCategorias from './components/FiltroCategorias.jsx';
+import ModalReservaConcierge from './components/ModalReservaConcierge.jsx';
+import BarraReservaActiva from './components/BarraReservaActiva.jsx';
+import {
+  guardarReservaActiva,
+  leerReservaActiva,
+  limpiarReservaActiva,
+} from './compartido/reserva-activa.js';
 import {
   CATEGORIAS_BASE,
   normalizarClave,
@@ -26,19 +33,12 @@ export default function App({ soloCatalogo = false }) {
   const [cargandoLista, setCargandoLista] = useState(true);
   const [errorLista, setErrorLista] = useState(null);
   const [ofertaEnProceso, setOfertaEnProceso] = useState(null);
-  const [confirmacion, setConfirmacion] = useState(null);
+  const [ofertaPendiente, setOfertaPendiente] = useState(null);
+  const [reservaGuardada, setReservaGuardada] = useState(() => leerReservaActiva());
+  const [modalAbierto, setModalAbierto] = useState(false);
   const [avisoError, setAvisoError] = useState(null);
   const [categoriaActiva, setCategoriaActiva] = useState('TODAS');
   const [busqueda, setBusqueda] = useState('');
-  const [copiadoYape, setCopiadoYape] = useState(false);
-
-  function handleCopiarYape(numero) {
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(numero);
-      setCopiadoYape(true);
-      setTimeout(() => setCopiadoYape(false), 2000);
-    }
-  }
 
   const refOfertas = useRef(null);
 
@@ -111,14 +111,22 @@ export default function App({ soloCatalogo = false }) {
     cargarOfertas();
   }, []);
 
-  async function handlePedir(oferta) {
+  function handleAbrirPrevia(oferta) {
+    setAvisoError(null);
+    setOfertaPendiente(oferta);
+    setModalAbierto(true);
+  }
+
+  async function handleConfirmarPedido(oferta) {
     setOfertaEnProceso(oferta.id);
     setAvisoError(null);
     try {
       const resultado = await pedirOferta(oferta.id);
-      setConfirmacion({ ...resultado, oferta });
-      window.open(resultado.enlaceWhatsapp, '_blank', 'noopener,noreferrer');
-      // Recarga silenciosa en segundo plano sin desmontar la pantalla
+      const nuevaReserva = { ...resultado, oferta };
+      guardarReservaActiva(nuevaReserva);
+      setReservaGuardada(nuevaReserva);
+      setOfertaPendiente(null);
+      setModalAbierto(true);
       cargarOfertas({ silencioso: true });
     } catch (error) {
       if (error.status === 409) {
@@ -132,6 +140,19 @@ export default function App({ soloCatalogo = false }) {
     } finally {
       setOfertaEnProceso(null);
     }
+  }
+
+  function handleCerrarModal() {
+    setOfertaPendiente(null);
+    setModalAbierto(false);
+    setAvisoError(null);
+  }
+
+  function handleDescartarReserva() {
+    limpiarReservaActiva();
+    setReservaGuardada(null);
+    setOfertaPendiente(null);
+    setModalAbierto(false);
   }
 
   function handleVerOfertas() {
@@ -222,7 +243,7 @@ export default function App({ soloCatalogo = false }) {
               <OfertaCard
                 key={oferta.id}
                 oferta={oferta}
-                onPedir={handlePedir}
+                onPedir={handleAbrirPrevia}
                 cargando={ofertaEnProceso === oferta.id}
               />
             ))}
@@ -249,146 +270,26 @@ export default function App({ soloCatalogo = false }) {
         )}
       </main>
 
-      {/* Modal interactivo de confirmación con Flujo Concierge Yape */}
-      {confirmacion && (() => {
-        const yapeNumero = confirmacion.pago?.yapeNumero || import.meta.env.VITE_JAMA_YAPE_NUMERO || '987654321';
-        const yapeTitular = confirmacion.pago?.yapeTitular || import.meta.env.VITE_JAMA_YAPE_TITULAR || 'JAMA Huamanga';
-        const monto = Number(confirmacion.precio ?? confirmacion.oferta?.precioOferta ?? 0);
+      <ModalReservaConcierge
+        ofertaPendiente={modalAbierto ? ofertaPendiente : null}
+        confirmacion={modalAbierto && !ofertaPendiente ? reservaGuardada : null}
+        cargando={Boolean(ofertaEnProceso)}
+        errorConfirmacion={avisoError}
+        onConfirmarPedido={handleConfirmarPedido}
+        onCerrar={handleCerrarModal}
+        onDescartarReserva={handleDescartarReserva}
+      />
 
-        return (
-          <div
-            className="modal-confirmacion-overlay"
-            onClick={() => setConfirmacion(null)}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="modal-confirmacion" onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                className="modal-confirmacion__cerrar"
-                onClick={() => setConfirmacion(null)}
-                aria-label="Cerrar modal"
-              >
-                <X size={20} />
-              </button>
-
-              <div className="modal-confirmacion__cabecera">
-                <div className="modal-confirmacion__icono-exito">
-                  <Check size={28} />
-                </div>
-                <h2 className="modal-confirmacion__titulo">¡Reserva generada!</h2>
-                <p className="modal-confirmacion__subtitulo">
-                  Sigue estos 3 sencillos pasos para confirmar y recoger tu pedido:
-                </p>
-              </div>
-
-              {/* Paso 1: Paga con Yape a JAMA */}
-              <div className="modal-confirmacion__paso-caja modal-confirmacion__paso-caja--yape">
-                <div className="modal-confirmacion__paso-cabecera">
-                  <span className="modal-confirmacion__paso-badge">Paso 1</span>
-                  <span className="modal-confirmacion__paso-titulo">Yapea el monto a JAMA</span>
-                </div>
-                <div className="modal-confirmacion__yape-monto">
-                  <span className="modal-confirmacion__yape-monto-lbl">Total a pagar:</span>
-                  <strong className="modal-confirmacion__yape-monto-val">S/ {monto.toFixed(2)}</strong>
-                </div>
-                <div className="modal-confirmacion__yape-datos">
-                  <div className="modal-confirmacion__yape-fila">
-                    <span>Número Yape / Plin:</span>
-                    <div className="modal-confirmacion__yape-copiar">
-                      <strong>{yapeNumero}</strong>
-                      <button
-                        type="button"
-                        onClick={() => handleCopiarYape(yapeNumero)}
-                        className="modal-confirmacion__btn-copiar"
-                        title="Copiar número"
-                      >
-                        {copiadoYape ? <Check size={12} /> : <Copy size={12} />}
-                        <span>{copiadoYape ? '¡Copiado!' : 'Copiar'}</span>
-                      </button>
-                    </div>
-                  </div>
-                  <div className="modal-confirmacion__yape-fila">
-                    <span>Titular:</span>
-                    <strong>{yapeTitular}</strong>
-                  </div>
-                </div>
-              </div>
-
-              {/* Paso 2: Envía tu comprobante por WhatsApp a JAMA */}
-              <div className="modal-confirmacion__paso-caja">
-                <div className="modal-confirmacion__paso-cabecera">
-                  <span className="modal-confirmacion__paso-badge">Paso 2</span>
-                  <span className="modal-confirmacion__paso-titulo">Envía constancia a JAMA</span>
-                </div>
-                <p className="modal-confirmacion__paso-desc">
-                  Envíanos la captura de tu Yape por WhatsApp para validar tu pago y emitirte la orden autorizada:
-                </p>
-                <a
-                  className="modal-confirmacion__btn-wa press"
-                  href={confirmacion.enlaceWhatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle size={20} />
-                  <span>Enviar constancia por WhatsApp a JAMA</span>
-                </a>
-              </div>
-
-              {/* Paso 3: Código de recojo y dirección de la tienda */}
-              <div className="modal-confirmacion__paso-caja modal-confirmacion__paso-caja--recojo">
-                <div className="modal-confirmacion__paso-cabecera">
-                  <span className="modal-confirmacion__paso-badge">Paso 3</span>
-                  <span className="modal-confirmacion__paso-titulo">Recoge con tu código</span>
-                </div>
-                <div className="modal-confirmacion__codigo-caja" style={{ margin: '8px 0 12px' }}>
-                  <span className="modal-confirmacion__codigo-etiqueta">Tu código de recojo</span>
-                  <div className="modal-confirmacion__codigo-valor">{confirmacion.codigo}</div>
-                  <span className="modal-confirmacion__codigo-nota">
-                    Tu ración se asegura y descuenta del stock al validar tu Yape con JAMA (válido 30 min)
-                  </span>
-                </div>
-                <div className="modal-confirmacion__comercio-ficha" style={{ margin: 0 }}>
-                  <div className="modal-confirmacion__comercio-icono">
-                    <Store size={22} />
-                  </div>
-                  <div className="modal-confirmacion__comercio-info">
-                    <h4 className="modal-confirmacion__comercio-nombre">
-                      {confirmacion.negocioNombre || confirmacion.oferta?.negocioNombre || 'Comercio afiliado'}
-                    </h4>
-                    <p className="modal-confirmacion__comercio-dir">
-                      📍 {confirmacion.negocioDireccion || confirmacion.oferta?.negocioDireccion || 'Centro, Huamanga'}
-                    </p>
-                    <p className="modal-confirmacion__comercio-item">
-                      🛍️ <strong>{confirmacion.oferta?.titulo}</strong> · S/ {monto.toFixed(2)}
-                    </p>
-                  </div>
-                </div>
-                {(confirmacion.enlaceMaps || confirmacion.oferta?.enlaceMaps) && (
-                  <a
-                    className="modal-confirmacion__btn-maps press"
-                    href={confirmacion.enlaceMaps || confirmacion.oferta?.enlaceMaps}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ marginTop: 10 }}
-                  >
-                    <Compass size={18} />
-                    <span>Cómo llegar al local (Google Maps)</span>
-                  </a>
-                )}
-              </div>
-
-              <button
-                type="button"
-                className="modal-confirmacion__btn-listo"
-                onClick={() => setConfirmacion(null)}
-              >
-                Listo, volver a las ofertas
-              </button>
-            </div>
-          </div>
-        );
-      })()}
+      {!modalAbierto && (
+        <BarraReservaActiva
+          reserva={reservaGuardada}
+          onAbrir={() => {
+            setOfertaPendiente(null);
+            setModalAbierto(true);
+          }}
+          onExpirada={handleDescartarReserva}
+        />
+      )}
 
       {!soloCatalogo && (
         <>

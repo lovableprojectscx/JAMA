@@ -634,17 +634,20 @@ El diseño frontend fue concebido estrictamente para resolver las fricciones de 
   - Verde WhatsApp: `#25D366` (Botón primario de contacto y constancias).
   - Fondo Cálido Neutro: `#FAF8EF` / `#F8FAFC` (Descanso visual en pantallas OLED/IPS).
 
-### 7.2. Vitrina Pública y Filtros Inteligentes de Categoría (`/`)
+### 7.2. Vitrina Pública (`/`), Catálogo Puro (`/catalogo`) y Filtros de Categoría
 - **Cabecera Sticky:** Logo oficial con sonrisa, indicador de zona con pulso sutil y enlace de acceso a negocios.
+- **Catálogo Puro (`/catalogo`):** Vista dedicada sin secciones de landing (`Hero`, `FAQ`, `ComoFunciona`) con buscador instantáneo por producto/tienda, filtros de categoría y acceso directo a reserva.
 - **Barra de Filtros de Categoría (`FiltroCategorias.jsx`):** Selector horizontal táctil de pills que solo muestra los rubros que actualmente tienen ofertas disponibles (evita estados vacíos frustrantes). Soporta agrupación semántica para comercios de tipo `OTRO` (ej. `🍦 Heladería artesanal (1)`, `🍕 Pizzerías (1)`).
-- **Tarjeta de Oferta (`OfertaCard.jsx`):** Fotografía real de 220px de alto, badge de ahorro porcentual (`-40%`), badge de escasez automática (`¡Quedan 2!` cuando el stock $\le 3$), fila del comercio con enlace directo a Google Maps, precio de oferta en negrita grande con precio de carta tachado y hora límite de recojo.
+- **Tarjeta de Oferta (`OfertaCard.jsx`):** Fotografía real con badge de ahorro porcentual (`-40%`), badge de stock siempre visible (`Quedan X` o `¡Quedan 2!` en urgencia; `Agotado` si `stock <= 0` con botón deshabilitado), fila del comercio con dirección truncada con elipsis y enlace directo a Google Maps, precio vigente y hora límite de recojo.
 - **Sección de Comunidad WhatsApp (`ComunidadWhatsapp.jsx`):** Bloque de captación comunitaria ubicado tras `ComoFunciona` en `/`, con badge de alertas diarias, beneficios clave y botones directos hacia el grupo oficial de WhatsApp y la página de Facebook (`enlaces-jama.js`).
 
-### 7.3. Modal Bottom-Sheet de Cobro Concierge Yape en 3 Pasos
-Al presionar el botón "Pedir oferta", emerge un Bottom Sheet troquelado con efecto `backdrop-filter: blur(8px)` estructurado en 3 pasos secuenciales:
-1. **Paso 1 · Yapea el monto a JAMA:** Muestra el número oficial (`987654321`), el titular de la cuenta (`JAMA Huamanga`), el monto exacto en soles y un botón de copiado rápido con confirmación táctil.
-2. **Paso 2 · Envía la constancia por WhatsApp:** Botón verde destacado para abrir WhatsApp de Operaciones JAMA con mensaje preconfigurado (oferta, local, monto y código).
-3. **Paso 3 · Recoge en tienda con tu código:** Cupón troquelado con el código de 4 caracteres en fuente monoespaciada de 32px (`X U 2 V`), temporizador regresivo de 30 minutos y botón de navegación en Google Maps.
+### 7.3. Modal Unificado Concierge Yape (`ModalReservaConcierge.jsx`) y Persistencia (`localStorage`)
+Al presionar **"Reservar"** en `/`, `/catalogo` o `/t/:slug`, se abre un único componente reutilizable (`ModalReservaConcierge.jsx`) diseñado para prevenir errores (Heurísticas de Nielsen H1, H3, H4, H5):
+0. **Confirmación Previa:** Muestra resumen compacto (foto, título, descripción, stock disponible, hora límite, dirección y precio vigente) antes de disparar `POST /api/v1/ofertas/:id/pedidos`, evitando reservas accidentales al hacer scroll.
+1. **Paso 1 · Yapea el monto a JAMA:** Muestra el monto exacto, número oficial y titular con botón de copiado seguro (con fallback para WebViews) y **temporizador regresivo en vivo (`MM:SS`)** de 30 minutos.
+2. **Paso 2 · Envía la constancia por WhatsApp (manual):** Botón verde accionado por el cliente tras yapear (se eliminó el `window.open` automático prematuro).
+3. **Paso 3 · Recoge en tienda con tu código:** Cupón con el código de 4 caracteres, ficha de tienda y enlace a Google Maps.
+- **Recuperación tras recarga (`BarraReservaActiva.jsx` + `reserva-activa.js`):** La reserva activa se persiste en `localStorage` (`jama_reserva_activa_v1`) con expiración automática. Si el cliente cierra el modal o cambia a Yape y vuelve, una píldora flotante fija (`Tu reserva: XXXX · MM:SS → Ver`) permite reabrir el cupón sin duplicar pedidos.
 
 ### 7.4. Página de Tienda y Kit de Mostrador QR (`/t/:slug`)
 - **Portada Panorámica y Logotipo:** Imagen panorámica del local con fallback oficial en degradado cálido, logotipo circular superpuesto con sombra suave e insignia `Verificado JAMA`.

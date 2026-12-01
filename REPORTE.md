@@ -977,3 +977,20 @@ encontré y lo corregí en la sesión anterior).
 - **Seguridad UX ante expiración de JWT (`jwt.js`, `admin/`, `panel/`):**
   - Validación proactiva de `exp` al leer `localStorage` + interceptor reactivo de `HTTP 401` que limpia la sesión y regresa automáticamente al Login con aviso amigable (*"Tu sesión venció por seguridad. Vuelve a iniciar sesión para continuar."*).
 - **Certificación Playwright:** `e2e-certificacion-responsiva-pc.mjs` (4/4 PASS, capturas `39–40`) y `e2e-certificacion-sesion-expirada.mjs` (3/3 PASS).
+
+---
+
+## 7. Actualización Etapa 26 (1 de diciembre 2026 · Auditoría UX de Pedidos, `/catalogo` y CI/CD Frontend)
+
+- **Catálogo Puro (`/catalogo`) y Correcciones Móviles (`ae69c4c`, `410a716`, `43f6b69`):**
+  - Nueva ruta `/catalogo` dedicada 100% a búsqueda y compra rápida (sin secciones de landing) + alias `GET /api/v1/ofertas/vigentes` en Express.
+  - Eliminación del desborde horizontal (`+124 px → 0 px`) en `/admin` móvil (`375px`) mediante `flex-wrap` en `.admin-pestanas` y botón `Refrescar` responsivo.
+- **Rediseño UX del Flujo de Pedidos (Heurísticas de Nielsen):**
+  - Eliminado el `window.open` prematuro a WhatsApp al tocar `"Reservar"`; ahora el flujo abre primero un resumen de **confirmación previa** antes de invocar `POST /ofertas/:id/pedidos`.
+  - Nuevo componente unificado `ModalReservaConcierge.jsx` (reutilizado en `/`, `/catalogo` y `/t/:slug`, eliminando duplicación y `alert()` nativos) con **cuenta regresiva real (`MM:SS`)** y copiado seguro con fallback para WebViews.
+  - Persistencia en `localStorage` (`compartido/reserva-activa.js`) + píldora flotante `BarraReservaActiva.jsx` para recuperar el código tras cerrar el modal, ir a Yape o recargar la página.
+  - Alineación completa de copy al modelo **Concierge Yape** en `Hero.jsx`, `ComoFunciona.jsx`, `Faq.jsx` y `PerfilTienda.jsx` + visibilidad de stock siempre en `OfertaCard.jsx`.
+- **Pruebas y CI/CD Blindado (`7257705` + Etapa 26):**
+  - Backend: **142 / 142** pruebas unitarias/arquitectura PASS (incluye `ci-despliegue.test.js`).
+  - Frontend: **10 / 10** pruebas unitarias PASS (`horarios.test.js` + `reserva-activa.test.js`), `oxlint` (`0` errores) y `vite build` automatizados en el job `frontend-verify` de GitHub Actions.
+  - QA Producción: **4 / 4** pruebas `npm run test:qa` PASS contra `https://jama-web.vercel.app`.

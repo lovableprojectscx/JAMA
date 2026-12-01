@@ -13,8 +13,8 @@ const PASOS = [
   },
   {
     Icono: MapPin,
-    titulo: 'Paga y recoge',
-    descripcion: 'Muestras tu código, pagas con Yape o efectivo en el local.',
+    titulo: 'Yapea y recoge',
+    descripcion: 'Yapeas a JAMA, envías tu constancia por WhatsApp y recoges con tu código.',
   },
 ];
 

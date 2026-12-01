@@ -4,7 +4,7 @@ import heroImg from '../assets/jama-hero.webp';
 const INSIGNIAS = [
   { Icono: CalendarCheck, texto: 'Horneado hoy' },
   { Icono: BadgePercent, texto: '50% a 70% menos' },
-  { Icono: ShieldCheck, texto: 'Pagas en tienda' },
+  { Icono: ShieldCheck, texto: 'Yape sin comisión' },
 ];
 
 export default function Hero({ onVerOfertas }) {
@@ -14,7 +14,7 @@ export default function Hero({ onVerOfertas }) {
         <div className="hero__texto">
           <p className="hero__etiqueta">
             <span className="hero__punto" aria-hidden="true" />
-            Huamanga · Centro · Recojo hoy 6 a 7:30 pm
+            Huamanga · Centro · Ofertas frescas de cierre
           </p>
           <h1 className="hero__titulo">
             Lo rico del centro,
@@ -22,7 +22,7 @@ export default function Hero({ onVerOfertas }) {
             a <span className="hero__destacado">mitad de precio</span>
           </h1>
           <p className="hero__subtitulo">
-            Pastelerías liquidan su lote fresco del día. Apartas en 1 toque, pagas al recoger con Yape.
+            Locales de Huamanga liquidan su lote fresco del día. Reservas sin registro, yapeas a JAMA y recoges con tu código.
           </p>
           <button type="button" className="hero__boton press" onClick={onVerOfertas}>
             Ver ofertas de hoy <ArrowRight aria-hidden="true" />
