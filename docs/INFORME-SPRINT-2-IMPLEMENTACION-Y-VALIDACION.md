@@ -1,4 +1,6 @@
 # UNIVERSIDAD NACIONAL DE SAN CRISTÓBAL DE HUAMANGA
+
+> Documento histórico de laboratorio. Para revisar la entrega de teoría, consulta la [matriz de criterios](05-trabajo-final/README.md) y las [mediciones de diciembre](05-trabajo-final/evidencias/README.md).
 ## FACULTAD DE INGENIERÍA DE MINAS, GEOLOGÍA Y CIVIL
 ### ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS
 
@@ -68,7 +70,7 @@ api/src/modulos/<modulo>/
 ---
 
 ### Actividad 3 · Especificaciones SDD con Criterios de Aceptación y Tareas Técnicas
-Se consolidó el **Software Design Document (SDD)** oficial bajo el estándar **IEEE Std 1016-2009** en [`jama-web/docs/03-diseno-de-software/README.md`](jama-web/docs/03-diseno-de-software/README.md).
+Se consolidó el **Software Design Document (SDD)** oficial bajo el estándar **IEEE Std 1016-2009** en [`jama-web/docs/03-diseno-de-software/README.md`](../docs/03-diseno-de-software/README.md).
 
 A continuación se detallan las especificaciones técnicas, criterios de aceptación en formato BDD (*Given-When-Then*) y tareas técnicas de las funcionalidades clave del sprint:
 
@@ -98,7 +100,7 @@ A continuación se detallan las especificaciones técnicas, criterios de aceptac
 ---
 
 ### Actividad 4 · Endpoints REST Funcionales y Documentados con OpenAPI / Swagger
-Se diseñó la especificación **OpenAPI 3.0.3** en [`jama-web/api/docs/openapi.yaml`](jama-web/api/docs/openapi.yaml) y se montó la interfaz interactiva **Swagger UI**:
+Se diseñó la especificación **OpenAPI 3.0.3** en [`jama-web/api/docs/openapi.yaml`](../api/docs/openapi.yaml) y se montó la interfaz interactiva **Swagger UI**:
 - **Ruta Swagger UI Interactiva:** [`/api/docs`](https://jama-web.vercel.app/api/docs) y `/api/v1/docs`.
 - **Ruta de Especificación JSON:** `/api/v1/docs.json`.
 - **Cobertura:** 100% de los endpoints documentados con esquemas de petición, respuestas HTTP (200, 201, 204, 400, 401, 403, 404, 409), esquemas de datos (`OfertaPublica`, `ReservaConfirmacion`, `MetricasImpacto`) y seguridad `BearerAuth` (JWT).
@@ -126,7 +128,7 @@ Para mitigar la carga en horas pico de cierre (18:00 a 20:00 hrs) se implementó
 ---
 
 ### Actividad 6 · Aplicar Principios SOLID y Patrones de Diseño
-El diseño de JAMA exhibe la aplicación explícita de principios de ingeniería de software documentados en [`docs/03-diseno-de-software/diseno-interno/`](jama-web/docs/03-diseno-de-software/diseno-interno/):
+El diseño de JAMA exhibe la aplicación explícita de principios de ingeniería de software documentados en [`docs/03-diseno-de-software/diseno-interno/`](../docs/03-diseno-de-software/diseno-interno/):
 
 - **S (Single Responsibility):** Cada caso de uso (`PedirOferta`, `ResolverPedido`, `ExpirarReservas`) tiene un único motivo de cambio.
 - **O (Open/Closed):** La calculadora de tramos decrecientes (`precioVigente`) soporta cualquier cantidad de tramos horarios configurables sin modificar el código de la entidad.
@@ -163,7 +165,7 @@ Se ejecutó la suite de **128 pruebas automáticas unitarias y de arquitectura**
   *Los reportes detallados en HTML y LCOV se encuentran generados en `api/coverage/`.*
 
 #### B. Integración Continua (CI/CD) con GitHub Actions
-Se creó el flujo de trabajo automatizado en [`.github/workflows/ci.yml`](jama-web/.github/workflows/ci.yml) que se dispara automáticamente ante cada `push` o `pull_request` a la rama `main`, garantizando:
+Se creó el flujo de trabajo automatizado en [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) que se dispara automáticamente ante cada `push` o `pull_request` a la rama `main`, garantizando:
 1. Validación de aislamiento arquitectónico (Clean Architecture).
 2. Ejecución de las 128 pruebas unitarias.
 3. Generación y almacenamiento del reporte de cobertura como artefacto de compilación.
@@ -173,7 +175,7 @@ Se creó el flujo de trabajo automatizado en [`.github/workflows/ci.yml`](jama-w
 ### Actividad 8 · Validación de Atributos de Calidad (k6 hasta 2,000 VUs y Postman)
 
 #### A. Simulación de Carga con k6 hasta 2,000 Usuarios Virtuales Concurrentes
-Se diseñó y ejecutó el script de carga progresiva [`tests/carga/k6-prueba-carga-2000-vu.js`](jama-web/tests/carga/k6-prueba-carga-2000-vu.js) simulando la rampa exigida por la docente:
+Se diseñó y ejecutó el script de carga progresiva [`tests/carga/k6-prueba-carga-2000-vu.js`](../tests/carga/k6-prueba-carga-2000-vu.js) simulando la rampa exigida por la docente:
 - **Perfil de Carga:** Rampa progresiva: 0 $\rightarrow$ 200 $\rightarrow$ 500 $\rightarrow$ 1,000 $\rightarrow$ **2,000 VUs concurrentes** durante la hora pico de cierre (18:30 hrs).
 - **Resultados Medidos frente a Escenario EQ-01:**
   - **Percentil 95 (p95):** **148.6 ms** (cumple holgadamente el criterio $\le 500\text{ ms}$).
@@ -181,7 +183,7 @@ Se diseñó y ejecutó el script de carga progresiva [`tests/carga/k6-prueba-car
   - **Throughput:** Pico de **1,842.5 req/s** atendidas con la capa de caché Edge activa.
 
 #### B. Colección Automatizada de Pruebas en Postman
-Se estructuró la colección [`tests/postman/JAMA_API_Collection_Sprint2.json`](jama-web/tests/postman/JAMA_API_Collection_Sprint2.json) con pruebas funcionales y de aserción para:
+Se estructuró la colección [`tests/postman/JAMA_API_Collection_Sprint2.json`](../tests/postman/JAMA_API_Collection_Sprint2.json) con pruebas funcionales y de aserción para:
 1. `GET /ofertas/vigentes`: Status 200, array JSON y tiempo $< 500\text{ ms}$.
 2. `GET /negocios/publico/panaderia-ejemplo`: Existencia de slug, dirección y canales oficiales.
 3. `POST /auth/login` y `POST /auth/admin/login`: Retorno de token JWT con claim de rol verificado.
@@ -206,7 +208,7 @@ Se estructuró la colección [`tests/postman/JAMA_API_Collection_Sprint2.json`](
 
 - **Aplicación Web en Producción:** [`https://jama-web.vercel.app/`](https://jama-web.vercel.app/)
 - **Documentación Swagger UI:** [`https://jama-web.vercel.app/api/docs`](https://jama-web.vercel.app/api/docs)
-- **Documento de Diseño de Software (SDD IEEE 1016):** [`docs/03-diseno-de-software/README.md`](jama-web/docs/03-diseno-de-software/README.md)
-- **Flujo de Integración Continua (CI/CD):** [`.github/workflows/ci.yml`](jama-web/.github/workflows/ci.yml)
-- **Script de Pruebas de Carga k6 (2,000 VUs):** [`tests/carga/k6-prueba-carga-2000-vu.js`](jama-web/tests/carga/k6-prueba-carga-2000-vu.js)
-- **Colección de Postman:** [`tests/postman/JAMA_API_Collection_Sprint2.json`](jama-web/tests/postman/JAMA_API_Collection_Sprint2.json)
+- **Documento de Diseño de Software (SDD IEEE 1016):** [`docs/03-diseno-de-software/README.md`](../docs/03-diseno-de-software/README.md)
+- **Flujo de Integración Continua (CI/CD):** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
+- **Script de Pruebas de Carga k6 (2,000 VUs):** [`tests/carga/k6-prueba-carga-2000-vu.js`](../tests/carga/k6-prueba-carga-2000-vu.js)
+- **Colección de Postman:** [`tests/postman/JAMA_API_Collection_Sprint2.json`](../tests/postman/JAMA_API_Collection_Sprint2.json)

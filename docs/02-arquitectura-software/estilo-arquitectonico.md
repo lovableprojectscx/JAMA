@@ -8,7 +8,7 @@
 | Estilo | Cómo se aplica | Driver |
 |---|---|---|
 | **Cliente-servidor** | La aplicación web (vitrina pública, panel del negocio y panel de administración) corre en el navegador y consume el backend por HTTPS/JSON. | DA08, RC01, RC03 |
-| **Monolito modular** | Un solo backend Node.js + Express, dividido en 6 módulos con límites claros. Un solo despliegue y una sola base de datos. | DA07, DA09, RC10 |
+| **Monolito modular** | Un solo backend Node.js + Express, dividido en 4 módulos con límites claros. Un solo despliegue y una sola base de datos. | DA07, DA09, RC10 |
 | **En capas** | Cada módulo tiene presentación, lógica de negocio (aplicación y dominio) y datos (infraestructura). La organización interna sigue Clean Architecture (ver [enfoque-arquitectonico.md](enfoque-arquitectonico.md)). | DA09 |
 
 ### ¿Por qué no otros estilos?
@@ -44,17 +44,15 @@ flowchart TB
             direction LR
             L1["Acceso<br/>IniciarSesion"]
             L2["Negocios<br/>RegistrarNegocio<br/>VerificarNegocio"]
-            L3["Ofertas<br/>PublicarOferta<br/>ListarOfertasCercanas"]
+            L3["Ofertas<br/>PublicarOferta<br/>ListarOfertasVigentes"]
             L4["Pedidos<br/>PedirOferta<br/>ResolverPedido"]
-            L5["Reportes<br/>GenerarReporteMensual"]
-            L6["Moderación<br/>ReportarOferta<br/>SuspenderNegocio"]
         end
 
         subgraph D["3 · DATOS E INFRAESTRUCTURA — repositorios y adaptadores"]
-            DR["UsuarioRepo · NegocioRepo · OfertaRepo + caché · CodigoCanjeRepo · ReporteRepo · DenunciaRepo<br/>WaMeEnlaceAdapter · SupabaseStorageAdapter"]
+            DR["UsuarioRepo · NegocioRepo · OfertaRepo + caché · CodigoCanjeRepo · Consultas de métricas<br/>WaMeEnlaceAdapter · SupabaseStorageAdapter"]
         end
 
-        CRON["Tarea programada (cada 1 min)<br/>ExpirarReservas"]
+        CRON["Tarea programada de expiración<br/>ExpirarReservas"]
     end
 
     DB[("PostgreSQL")]
@@ -94,14 +92,12 @@ flowchart TB
 | Módulo **Acceso** | Inicio de sesión, tokens y roles. |
 | Módulo **Negocios** | Perfil, verificación, ciudad y zona, plan Gratis/Pro. |
 | Módulo **Ofertas** | Publicación, edición, listado por cercanía y vigencia. |
-| Módulo **Pedidos** | Código de canje, reserva de stock, enlace a WhatsApp y confirmación de la venta. |
-| Módulo **Reportes** | Métricas mensuales por negocio. |
-| Módulo **Moderación** | Denuncias de clientes y suspensión de negocios. |
-| Tarea programada | Expira ofertas y libera reservas vencidas. |
+| Módulo **Pedidos** | Código de canje, descuento de stock al confirmar el pago, enlace a WhatsApp y confirmación de la venta. |
+| Tarea programada | Marca códigos vencidos sin modificar el stock. |
 | PostgreSQL | Fuente única de datos, con transacciones. |
 
 ## Reglas de la arquitectura
 1. Cada capa solo llama a la capa inmediatamente inferior.
-2. Un módulo no lee las tablas de otro: usa sus casos de uso.
+2. Las escrituras cruzan módulos por sus casos de uso. ADR-001 documenta la consulta administrativa que combina tres tablas.
 3. La comunicación con el exterior pasa por adaptadores ([ADR-007](decisiones/ADR-007-integraciones-puertos-adaptadores.md)).
 4. Toda operación que cambia el stock se ejecuta en una transacción ([ADR-003](decisiones/ADR-003-postgresql-transacciones.md)).

@@ -2,7 +2,7 @@
 
 > **Requisitos funcionales relacionados:** [RF04 (Pedir oferta / reserva)](../01-analisis-de-sistema/03-requisitos-funcionales.md), [RF06 (Confirmar canje)](../01-analisis-de-sistema/03-requisitos-funcionales.md), [RF15 (Administración de comercios)](../01-analisis-de-sistema/03-requisitos-funcionales.md), [RF18 (Seguimiento de canjes)](../01-analisis-de-sistema/03-requisitos-funcionales.md)  
 > **Historias de usuario:** [HU04 (Reservar oferta)](../01-analisis-de-sistema/02-historias-del-usuario.md), [HU07 (Publicar oferta)](../01-analisis-de-sistema/02-historias-del-usuario.md), [HU09 (Validar canje)](../01-analisis-de-sistema/02-historias-del-usuario.md)  
-> **Decisiones de arquitectura:** [ADR-001 (Monolito modular)](../02-arquitectura-software/decisiones/ADR-001-monolito-modular.md), [ADR-002 (Clean Architecture)](../02-arquitectura-software/decisiones/ADR-002-clean-architecture.md), [ADR-011 (Panel de Administración y avisos WhatsApp)](../02-arquitectura-software/decisiones/ADR-011-panel-de-administracion-y-avisos-whatsapp.md)  
+> **Decisiones de arquitectura:** [ADR-001 (Monolito modular)](../02-arquitectura-software/decisiones/ADR-001-monolito-modular.md), [ADR-002 (Clean Architecture)](../02-arquitectura-software/decisiones/ADR-002-clean-architecture.md), [ADR-011 (Cuentas de administrador)](../02-arquitectura-software/decisiones/ADR-011-cuentas-de-administrador.md)<br>
 > **Estado:** COMPLETADO Y CERTIFICADO E2E (Etapa 23)  
 > **Fecha:** 13 de Noviembre de 2026  
 
@@ -69,13 +69,13 @@ flowchart LR
   - `VITE_JAMA_YAPE_TITULAR=JAMA Huamanga`
 
 ### B. Capa de Aplicación Backend
-1. **`PedirOferta` ([pedir-oferta.caso-uso.js](file:///c:/Users/jacks/Downloads/Jama%20Documentos/jama-web/api/src/modulos/pedidos/aplicacion/pedir-oferta.caso-uso.js))**:
+1. **`PedirOferta` ([pedir-oferta.caso-uso.js](../../api/src/modulos/pedidos/aplicacion/pedir-oferta.caso-uso.js))**:
    - Genera el código único `RESERVADO`.
    - Construye el enlace de WhatsApp dirigido a **JAMA Operaciones** con mensaje estructurado para comprobante Yape.
    - Retorna objeto `pago` (`yapeNumero`, `yapeTitular`, `monto`).
-2. **`ResolverPedido` ([resolver-pedido.caso-uso.js](file:///c:/Users/jacks/Downloads/Jama%20Documentos/jama-web/api/src/modulos/pedidos/aplicacion/resolver-pedido.caso-uso.js))**:
+2. **`ResolverPedido` ([resolver-pedido.caso-uso.js](../../api/src/modulos/pedidos/aplicacion/resolver-pedido.caso-uso.js))**:
    - Soporta bandera `esAdmin: true` para que operadores JAMA puedan validar y concretar cualquier pedido sin restricción de `negocioId`.
-3. **`CodigoCanjeRepositoryPg.listarParaAdmin` ([codigo-canje-repository-pg.js](file:///c:/Users/jacks/Downloads/Jama%20Documentos/jama-web/api/src/modulos/pedidos/infraestructura/codigo-canje-repository-pg.js))**:
+3. **`CodigoCanjeRepositoryPg.listarParaAdmin` ([codigo-canje-repository-pg.js](../../api/src/modulos/pedidos/infraestructura/codigo-canje-repository-pg.js))**:
    - Consulta `codigos_canje` con joins a `negocios` y `ofertas`.
 4. **Endpoints de Admin Concierge**:
    - `GET /api/v1/admin/pedidos`: Listado de reservas con filtro de estado.
@@ -84,11 +84,11 @@ flowchart LR
    - `POST /api/v1/admin/negocios/:id/ofertas/fotos`: Subida de fotos para ofertas asistidas.
 
 ### C. Capa Frontend
-1. **Modal de Confirmación y Pago Concierge ([PerfilTienda.jsx](file:///c:/Users/jacks/Downloads/Jama%20Documentos/jama-web/web/src/tienda/PerfilTienda.jsx) y [App.jsx](file:///c:/Users/jacks/Downloads/Jama%20Documentos/jama-web/web/src/App.jsx))**:
+1. **Modal de Confirmación y Pago Concierge ([PerfilTienda.jsx](../../web/src/tienda/PerfilTienda.jsx) y [App.jsx](../../web/src/App.jsx))**:
    - **Paso 1:** "Yapea el monto a JAMA" con número oficial, titular, monto total y botón reactivo "Copiar" (con feedback visual de check).
    - **Paso 2:** "Envía constancia a JAMA" con botón verde para abrir WhatsApp directo con JAMA.
    - **Paso 3:** "Recoge con tu código" con recuadro destacado del código (vigencia de 30 minutos), dirección física y enlace a Google Maps.
-2. **Panel de Administración ([AdminPanel.jsx](file:///c:/Users/jacks/Downloads/Jama%20Documentos/jama-web/web/src/admin/AdminPanel.jsx))**:
+2. **Panel de Administración ([AdminPanel.jsx](../../web/src/admin/AdminPanel.jsx))**:
    - Pestaña **"Pedidos / Canjes Yape"**: Lista activa con acciones "Validar pago Yape" (marca `VENDIDO`) y "Avisar a tienda por WhatsApp" (prellenado con código y autorización de entrega).
    - Pestaña **"Comercios Afiliados"**: Botón **"➕ Publicar oferta asistida"** con modal completo (título, descripción, precio normal, precio oferta, stock, hora límite y foto).
 

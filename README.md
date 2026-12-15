@@ -1,80 +1,41 @@
-# JAMA — Marketplace de ofertas de cierre
+# JAMA · Arquitectura de Software
 
-Plataforma web *mobile-first* para que comercios de comida de Ayacucho (Huamanga: pastelerías, panaderías, pollerías, restaurantes, cafeterías y rubros afines) vendan sus excedentes aptos del día a precio de cierre.
+**Universidad Nacional de San Cristóbal de Huamanga · Ingeniería de Sistemas · IS-488 · 2026-II**
 
-El cliente navega sin registro: explora la vitrina (`/` o el perfil de una tienda en `/t/:slug`), reserva una ración generando un código único de 4 caracteres y sigue el **Modal Concierge en 3 pasos** (pago centralizado vía **Yape a JAMA**, envío de constancia por **WhatsApp** y recojo presencial en tienda con ruta en Google Maps).
+JAMA permite a los comercios de comida de Huamanga publicar las porciones disponibles al cierre del día. El cliente consulta el precio y la hora de recojo, solicita un código y envía su comprobante de pago. JAMA valida la venta.
 
-La documentación completa de ingeniería (requisitos, drivers, ADRs, ERD y modelo C4) está centralizada en [`docs/README.md`](docs/README.md). Este monorepo implementa la arquitectura con **4 módulos**: **Acceso, Negocios, Ofertas y Pedidos**.
+**[Revisar los 16 criterios del trabajo final](docs/05-trabajo-final/README.md)** · [Aplicación pública](https://jama.idenza.site/) · [API documentada](https://jama.idenza.site/api/docs/) · [Sprints de laboratorio](docs/06-laboratorio/README.md)
 
----
+## ¿Dónde vive JAMA?
 
-## Estructura
+![Modelo de despliegue con IONOS, Vercel, React, Express, Supabase y GitHub Actions](docs/05-trabajo-final/despliegue.png)
 
-```text
-api/    Node.js + Express (ESM) · Monolito modular · Clean Architecture · /api/v1
-web/    React + Vite · Vitrina, perfiles /t/:slug, /panel y /admin Concierge
-docs/   Arquitectura del sistema, Mapa Maestro, ADRs, ERD y Modelo C4
-```
+La web y la API comparten un dominio. Vercel enruta las solicitudes al frontend de React o a la API de Express. El backend es un **monolito modular** con cuatro módulos. Cada uno organiza el código en presentación, aplicación, dominio e infraestructura.
 
----
+| Módulo | Responsabilidad | Código para revisar |
+| --- | --- | --- |
+| [Acceso](api/src/modulos/acceso/) | Identidad y permisos | [Inicio de sesión](api/src/modulos/acceso/aplicacion/login.caso-uso.js) |
+| [Negocios](api/src/modulos/negocios/) | Afiliación y visibilidad de tiendas | [Verificación del comercio](api/src/modulos/negocios/aplicacion/verificar-negocio-activo.caso-uso.js) |
+| [Ofertas](api/src/modulos/ofertas/) | Precio, vigencia e inventario | [Reglas de la oferta](api/src/modulos/ofertas/dominio/oferta.js) |
+| [Pedidos](api/src/modulos/pedidos/) | Códigos, ventas y liquidaciones | [Confirmación del pago](api/src/modulos/pedidos/aplicacion/resolver-pedido.caso-uso.js) |
 
-## Rutas principales de la aplicación web
+## ¿Cuándo se descuenta la última unidad?
 
-| Ruta | Audiencia | Propósito |
-|---|---|---|
-| `/` | Cliente | Vitrina pública de ofertas vigentes con categorías dinámicas y modal Concierge Yape |
-| `/t/:slug` | Cliente | Perfil público de cada negocio aliado (portada, logo, redes sociales, mapa y ofertas propias) |
-| `/negocios` | Comercio (prospecto) | Landing informativa B2B y propuesta de valor |
-| `/negocios/registro` | Comercio (prospecto) | Solicitud de afiliación con declaración jurada de inocuidad (`RC08`) |
-| `/terminos` | Público general | Términos y condiciones de uso de la plataforma |
-| `/panel` | Negocio (`NEGOCIO`) | Panel móvil del comercio: publicar, editar/republicar ofertas, validar códigos, kit QR y métricas de impacto |
-| `/admin` | Operador (`ADMIN`) | Aprobación de solicitudes, validación Concierge de pagos Yape, aviso a tienda y publicación asistida |
+1. [PedirOferta](api/src/modulos/pedidos/aplicacion/pedir-oferta.caso-uso.js) verifica la disponibilidad y genera un código válido por 30 minutos. El stock sigue disponible.
+2. El administrador verifica el pago externo por Yape. [ResolverPedido](api/src/modulos/pedidos/aplicacion/resolver-pedido.caso-uso.js) comprueba el código y solicita una unidad a Ofertas.
+3. El [repositorio de ofertas](api/src/modulos/ofertas/infraestructura/oferta-repository-pg.js) bloquea la fila en PostgreSQL. La [unidad de trabajo](api/src/compartido/infraestructura/unidad-de-trabajo-pg.js) confirma la venta y el descuento juntos o revierte ambos.
 
----
+Si el producto se agota después de una transferencia, el equipo debe conciliar ese pago por separado. [Ver la decisión del flujo de pago](docs/02-arquitectura-software/decisiones/ADR-013-flujo-concierge-cobro-yape-y-publicacion-asistida.md).
 
-## Cómo correrlo en local
+## Recorrido del repositorio
 
-### 1. Base de datos
+| Para revisar | Abrir |
+| --- | --- |
+| Problema, requisitos y diseño | [Índice de ingeniería](docs/README.md) · [Documento de diseño](docs/03-diseno-de-software/README.md) |
+| Arquitectura | [Modelo C4](docs/04-modelo-c4/README.md) · [Decisiones arquitectónicas](docs/02-arquitectura-software/decisiones/README.md) |
+| Implementación | [Guía de la API](api/README.md) · [Interfaz web](web/README.md) · [Siete migraciones SQL](api/db/migrations/) |
+| Ejecución y pruebas | [Instalación local](docs/05-trabajo-final/ejecucion.md) · [Evidencias y límites](docs/05-trabajo-final/evidencias/README.md) |
+| Automatización | [GitHub Actions](.github/workflows/ci.yml) · [Ejecuciones](https://github.com/lovableprojectscx/JAMA/actions) · [Configuración de Vercel](vercel.json) |
+| Evolución del proyecto | [Laboratorio](docs/06-laboratorio/README.md) · [Bitácora del MVP](REPORTE.md) |
 
-Necesitas PostgreSQL (local o proyecto gestionado en Supabase).
-
-```bash
-createdb jama
-createdb jama_test   # solo si vas a correr las pruebas de integración contra Postgres
-```
-
-### 2. API
-
-```bash
-cd api
-cp .env.example .env     # configura DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, JAMA_WHATSAPP, JAMA_YAPE_*
-npm install
-npm run migrate          # aplica las migraciones 001 a 006
-npm run seed             # crea negocio demo: panaderia@jama.pe / demo1234
-npm start                # http://localhost:3000
-```
-
-### 3. Web
-
-```bash
-cd web
-cp .env.example .env     # VITE_API_URL y variables VITE_JAMA_*
-npm install
-npm run dev              # http://localhost:5173
-```
-
-### 4. Pruebas
-
-```bash
-cd api
-npm run test:unit        # 128 pruebas unitarias y de arquitectura (sin base de datos)
-npm test                 # suite completa incluyendo concurrencia e integración contra DATABASE_URL_TEST
-```
-
----
-
-## Despliegue en Producción (Vercel + Supabase)
-
-El monorepo está configurado para desplegarse unificadamente en **Vercel** mediante [`vercel.json`](vercel.json) (enrutando `/api/(.*)` al servicio `api` serverless `api/src/entrada-vercel.js`, `/.*` al build estático de `web/`, y ejecutando el Vercel Cron de expiración de reservas en `/api/v1/cron/expirar-reservas`), conectado a **Supabase PostgreSQL (Transaction Pooler)** y **Supabase Storage**.
-
-- **Producción activa:** [jama-web.vercel.app](https://jama-web.vercel.app/)
+Para comprobar la aplicación sin modificar datos, abre la [vitrina](https://jama.idenza.site/) o el [listado de ofertas en JSON](https://jama.idenza.site/api/v1/ofertas).

@@ -6,8 +6,9 @@
 > **Ámbito:** Distrito de Huamanga, Ayacucho, Perú – 2026  
 > **Autor / Investigador:** Jack Franklin Quispe Luján  
 > **Institución Académica:** Universidad Nacional de San Cristóbal de Huamanga (UNSCH) · Escuela Profesional de Ingeniería de Sistemas  
-> **Curso:** Seminario de Tesis I (IS-482) · **Docentes:** Dr. Ing. Efraín Elías Porras Flores / Mg. Karel Peralta Sotomayor  
-> **Versión:** 2.0 (Vigente y Sincronizada con Producción) · **Fecha:** 20 de noviembre de 2026  
+> **Evaluación actual** · [Arquitectura de Software (IS-488) · Trabajo final de teoría](../05-trabajo-final/README.md)<br>
+> **Origen del documento** · Seminario de Tesis I (IS-482) · **Docentes:** Dr. Ing. Efraín Elías Porras Flores / Mg. Karel Peralta Sotomayor<br>
+> **Versión:** 2.0 (versión de referencia) · **Fecha:** 20 de noviembre de 2026<br>
 > **Estado:** **COMPLETADO Y CERTIFICADO** (128 pruebas unitarias pasando al 100%, desplegado en producción en [`jama-web.vercel.app`](https://jama-web.vercel.app/))
 
 ---
@@ -98,7 +99,7 @@ JAMA es un marketplace web transaccional ligero (PWA / SPA) concebido para conec
 - **Historias de Usuario:** [`../01-analisis-de-sistema/02-historias-del-usuario.md`](../01-analisis-de-sistema/02-historias-del-usuario.md) (23 HUs trazables).
 - **Decisiones Arquitectónicas:** [`../02-arquitectura-software/decisiones/README.md`](../02-arquitectura-software/decisiones/README.md) (13 ADRs vigentes).
 - **Modelo C4 Completo:** [`../04-modelo-c4/`](../04-modelo-c4/) (Niveles 1, 2, 3 y 4 con diagramas UML).
-- **Síntesis Maestra de Tesis:** [`../../../Tesis/Tesis_Laboratorio/Fuentes/SINTESIS_FUENTES_MASTER.md`](../../../Tesis/Tesis_Laboratorio/Fuentes/SINTESIS_FUENTES_MASTER.md).
+- **Síntesis Maestra de Tesis:** `SINTESIS_FUENTES_MASTER.md` (material de tesis externo al repositorio).
 
 ---
 

@@ -1,0 +1,20 @@
+JAMA | Arquitectura de Software | Criterio 10 | 15 de diciembre de 2026
+Resumen de las comprobaciones de DNS, HTTPS y CDN
+
+Subdominio: jama.idenza.site
+Proveedor DNS: IONOS
+Destino: proyecto jama en Vercel, entorno Production
+Registro A: 76.76.21.21 | TTL configurado: 3600 segundos
+Consultas a ns1108.ui-dns.de, 1.1.1.1 y 8.8.8.8: A 76.76.21.21, sin registro AAAA.
+Se conservaron los destinos de correo mx00.ionos.com y mx01.ionos.com, SPF, DKIM y autodiscover.
+
+Comprobación HTTPS con http.client de Python y resolución normal a 76.76.21.21.
+Certificado verificado, con vencimiento el 15 de marzo de 2027 a las 12:58:06 UTC.
+Ruta                 HTTP    Server   X-Vercel-Cache   Respuesta
+/                    200     Vercel   HIT              JAMA · Ofertas de cierre
+/panel               200     Vercel   HIT              JAMA · Ofertas de cierre
+/api/v1/ofertas      200     Vercel   MISS             Lista JSON
+
+Se verificaron también las tres rutas con curl --resolve jama.idenza.site:443:76.76.21.21 y validación TLS activa.
+Durante la propagación hubo respuestas intermitentes. Algunas consultas aún devolvieron 74.208.236.30 y 2607:f1c0:100f:f000::200 de IONOS, con fallo de HTTPS.
+Los aciertos de caché corresponden a la web y al panel. La consulta de la API no acreditó un acierto de caché.

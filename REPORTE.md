@@ -1,5 +1,7 @@
 # REPORTE — JAMA (MVP)
 
+> Documento histórico de laboratorio. Para revisar la entrega de teoría, consulta la [matriz de criterios](docs/05-trabajo-final/README.md) y las [mediciones de diciembre](docs/05-trabajo-final/evidencias/README.md).
+
 ## 1. Qué construí
 
 Monorepo `/api` (Node.js + Express, ESM) y `/web` (React + Vite), siguiendo la
@@ -618,7 +620,7 @@ Siguiendo el principio de **cierre transaccional sin fricción** y el [Plan de F
    - El comerciante ingresó el código en el mostrador y presionó **"Vendido"**; el backend ejecutó la transición de estado a `VENDIDO` (RN-07) mediante HTTP 204.
    - La base de datos Supabase confirmó el estado `VENDIDO`, precio acordado S/ 9.00 y el stock consolidado en 3 unidades (captura `30-canje-exitoso-mostrador.png`).
 
-2. **Filtros por Categoría en Vitrina ([RF02](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [HU02](docs/01-analisis-de-sistema/02-historias-del-usuario.md), [ADR-003](docs/02-arquitectura-software/decisiones/ADR-003-filtros-en-cliente.md))**:
+2. **Filtros por Categoría en Vitrina ([RF02](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [HU02](docs/01-analisis-de-sistema/02-historias-del-usuario.md), [diseño de filtros](docs/03-diseno-de-software/plan-filtros-categoria-vitrina.md))**:
    - **Backend**: `listar-ofertas-vigentes.caso-uso.js` mapea `o.negocioTipo = info.tipo ?? 'OTRO';` y `ofertas.controller.js` expone `negocioTipo` en la serialización pública.
    - **Frontend**: Componente accesible [FiltroCategorias.jsx](web/src/components/FiltroCategorias.jsx) montado en la vitrina de [App.jsx](web/src/App.jsx).
      - Pills con conteo reactivo `(N)` que solo muestran rubros con ofertas activas para evitar filtros vacíos engañosos.
@@ -628,7 +630,7 @@ Siguiendo el principio de **cierre transaccional sin fricción** y el [Plan de F
 
 ### Etapa 19 — Gestión Extensible de Categorías y Resolución Dinámica de "OTRO" (esta sesión)
 
-Siguiendo el diseño de software formal [`plan-gestion-categorias-y-otros.md`](docs/03-diseno-de-software/plan-gestion-categorias-y-otros.md) ([RF02](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [RF07](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [RF19](docs/01-analisis-de-sistema/03-requisitos-funcionales.md); [HU02](docs/01-analisis-de-sistema/02-historias-del-usuario.md), [HU06](docs/01-analisis-de-sistema/02-historias-del-usuario.md); [ADR-003](docs/02-arquitectura-software/decisiones/ADR-003-filtros-en-cliente.md), [ADR-012](docs/02-arquitectura-software/decisiones/ADR-012-perfiles-publicos-de-negocio-y-personalizacion.md)):
+Siguiendo el diseño de software formal [`plan-gestion-categorias-y-otros.md`](docs/03-diseno-de-software/plan-gestion-categorias-y-otros.md) ([RF02](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [RF07](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [RF19](docs/01-analisis-de-sistema/03-requisitos-funcionales.md); [HU02](docs/01-analisis-de-sistema/02-historias-del-usuario.md), [HU06](docs/01-analisis-de-sistema/02-historias-del-usuario.md); [diseño de filtros](docs/03-diseno-de-software/plan-filtros-categoria-vitrina.md), [ADR-012](docs/02-arquitectura-software/decisiones/ADR-012-perfiles-publicos-de-negocio-y-personalizacion.md)):
 
 1. **Diagnóstico Técnico y Restricciones de Base de Datos**:
    - Inspección del catálogo de PostgreSQL en Supabase: se identificó el constraint `negocios_tipo_check`: `CHECK (tipo IN ('PANADERIA', 'PASTELERIA', 'POLLERIA', 'RESTAURANTE', 'CAFETERIA', 'OTRO'))`.
@@ -652,7 +654,7 @@ Siguiendo el diseño de software formal [`plan-gestion-categorias-y-otros.md`](d
      - `normalizarClave()`: normalización NFD sin acentos para agrupación de subrubros idénticos.
      - `resolverEmojiDetalle()`: detector semántico por palabras clave (`helad` $\rightarrow$ 🍦, `jug/licuad` $\rightarrow$ 🥤, `pizz` $\rightarrow$ 🍕, `hamb/sang` $\rightarrow$ 🍔, `dulc` $\rightarrow$ 🍬, `chifa` $\rightarrow$ 🥡, etc.).
      - `capitalizar()`: presentación estética de etiquetas.
-   - `App.jsx`: `useMemo` dinámico que crea pills exclusivas para especialidades de comercios `OTRO` (ej. `🍦 Heladería artesanal (1)`) en vez de esconderlos en un "Otros" genérico. Filtrado client-side instantáneo según [ADR-003](docs/02-arquitectura-software/decisiones/ADR-003-filtros-en-cliente.md).
+   - `App.jsx`: `useMemo` dinámico que crea pills exclusivas para especialidades de comercios `OTRO` (ej. `🍦 Heladería artesanal (1)`) en vez de esconderlos en un "Otros" genérico. Filtrado client-side instantáneo según [diseño de filtros](docs/03-diseno-de-software/plan-filtros-categoria-vitrina.md).
 
 5. **Certificación en Vivo de Extremo a Extremo con Subagente Browser**:
    - **Configuración en panel**: Panadería Ejemplo cambió rubro a `OTRO` con detalle "Heladería artesanal"; guardado con éxito 200 OK.
@@ -761,7 +763,7 @@ Siguiendo el diseño de software formal [`plan-metricas-impacto-comercial.md`](d
 
 ### Etapa 23 — Flujo Concierge de Cobro Centralizado con Yape y Publicación Asistida (esta sesión)
 
-Siguiendo el diseño de software formal [`plan-flujo-concierge-cobro-yape-y-publicacion-asistida.md`](docs/03-diseno-de-software/plan-flujo-concierge-cobro-yape-y-publicacion-asistida.md) ([RF04](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [RF06](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [RF15](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [RF18](docs/01-analisis-de-sistema/03-requisitos-funcionales.md); [HU04](docs/01-analisis-de-sistema/02-historias-del-usuario.md), [HU07](docs/01-analisis-de-sistema/02-historias-del-usuario.md), [HU09](docs/01-analisis-de-sistema/02-historias-del-usuario.md); [ADR-001](docs/02-arquitectura-software/decisiones/ADR-001-monolito-modular.md), [ADR-002](docs/02-arquitectura-software/decisiones/ADR-002-clean-architecture.md), [ADR-011](docs/02-arquitectura-software/decisiones/ADR-011-panel-de-administracion-y-avisos-whatsapp.md)):
+Siguiendo el diseño de software formal [`plan-flujo-concierge-cobro-yape-y-publicacion-asistida.md`](docs/03-diseno-de-software/plan-flujo-concierge-cobro-yape-y-publicacion-asistida.md) ([RF04](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [RF06](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [RF15](docs/01-analisis-de-sistema/03-requisitos-funcionales.md), [RF18](docs/01-analisis-de-sistema/03-requisitos-funcionales.md); [HU04](docs/01-analisis-de-sistema/02-historias-del-usuario.md), [HU07](docs/01-analisis-de-sistema/02-historias-del-usuario.md), [HU09](docs/01-analisis-de-sistema/02-historias-del-usuario.md); [ADR-001](docs/02-arquitectura-software/decisiones/ADR-001-monolito-modular.md), [ADR-002](docs/02-arquitectura-software/decisiones/ADR-002-clean-architecture.md), [ADR-011](docs/02-arquitectura-software/decisiones/ADR-011-cuentas-de-administrador.md)):
 
 1. **Clean Architecture y Backend**:
    - **Flujo de Cobro Centralizado**: Caso de uso `PedirOferta` enriquecido con datos oficiales de recaudo JAMA (`JAMA_YAPE_NUMERO`, `JAMA_YAPE_TITULAR`, `JAMA_WHATSAPP`) y generación de `enlaceWhatsapp` a Operaciones JAMA con mensaje prellenado detallando oferta, local, monto y código de reserva.

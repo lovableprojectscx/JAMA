@@ -1,8 +1,8 @@
-# Mapa Maestro de Documentación y Modelado · JAMA
+# JAMA · Documentación de ingeniería
 
-> **Sistema:** Marketplace Web de Ofertas de Cierre (JAMA)  
-> **Arquitectura:** Monolito Modular + Clean Architecture · **Base de Datos:** PostgreSQL (Supabase) · **Frontend:** SPA React + Vite  
-> **Estado actual:** Desplegado en producción ([`jama-web.vercel.app`](https://jama-web.vercel.app/)) · Flujo Concierge Yape activo · **128 pruebas unitarias** pasando.
+[Inicio](../README.md) · [Trabajo final de teoría](05-trabajo-final/README.md) · [Laboratorio](06-laboratorio/README.md) · [Modelo de despliegue](05-trabajo-final/despliegue.png)
+
+**Aplicación** · [jama.idenza.site](https://jama.idenza.site/) · [API](../api/README.md) · [Web](../web/README.md) · [Base de datos](../api/db/migrations/)
 
 ---
 
@@ -74,7 +74,7 @@ flowchart TB
 | Documento | Contenido principal |
 |---|---|
 | [`README.md (SDD Master)`](03-diseno-de-software/README.md) | **Documento de Diseño de Software Oficial (SDD · IEEE Std 1016-2009)**: especificación integral de arquitectura, datos, componentes, secuencias, UI/UX, seguridad y matriz de trazabilidad. |
-| [`modelo-datos-erd.md`](03-diseno-de-software/modelo-datos-erd.md) | **Diagrama Entidad-Relación (ERD)** oficial de PostgreSQL (`negocios`, `ofertas`, `codigos_canje`, `administradores`) y migraciones `001–006`. |
+| [`modelo-datos-erd.md`](03-diseno-de-software/modelo-datos-erd.md) | **Diagrama Entidad-Relación (ERD)** oficial de PostgreSQL (`negocios`, `ofertas`, `codigos_canje`, `administradores`) y migraciones iniciales. La [migración 007](../api/db/migrations/007_liquidaciones_comercios.sql) agrega liquidaciones. |
 | [`diseno-interno/diseno-interno-de-modulos.md`](03-diseno-de-software/diseno-interno/diseno-interno-de-modulos.md) | Reglas de negocio (`RN-01` a `RN-18`), estructura de carpetas y diagrama de clases de los módulos. |
 | [`diseno-interno/patrones-de-diseno.md`](03-diseno-de-software/diseno-interno/patrones-de-diseno.md) | Catálogo de patrones aplicados: Repository, Adapter, Unit of Work, State Machine, Facade, Composition Root. |
 | [`diseno-interno/principios-de-diseno.md`](03-diseno-de-software/diseno-interno/principios-de-diseno.md) | Evidencia práctica de principios **SOLID** en el código real del módulo `Pedidos`. |

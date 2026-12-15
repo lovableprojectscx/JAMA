@@ -1,4 +1,6 @@
 # UNIVERSIDAD NACIONAL DE SAN CRISTÓBAL DE HUAMANGA
+
+> Documento histórico de laboratorio. Para revisar la entrega de teoría, consulta la [matriz de criterios](05-trabajo-final/README.md) y las [mediciones de diciembre](05-trabajo-final/evidencias/README.md).
 ## FACULTAD DE INGENIERÍA DE MINAS, GEOLOGÍA Y CIVIL
 ### ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS
 

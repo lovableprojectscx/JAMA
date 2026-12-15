@@ -2,7 +2,7 @@
 
 > **Requisitos relacionados:** [RF02 (Filtros por categoría)](../01-analisis-de-sistema/03-requisitos-funcionales.md), [RF07 (Administración de perfil)](../01-analisis-de-sistema/03-requisitos-funcionales.md), [RF19 (Solicitud de registro)](../01-analisis-de-sistema/03-requisitos-funcionales.md)  
 > **Historias de usuario:** [HU02 (Filtrar ofertas)](../01-analisis-de-sistema/02-historias-del-usuario.md), [HU06 (Registrar negocio)](../01-analisis-de-sistema/02-historias-del-usuario.md)  
-> **Decisiones de arquitectura:** [ADR-003 (Filtros en cliente)](../02-arquitectura-software/decisiones/ADR-003-filtros-en-cliente.md), [ADR-012 (Perfiles de negocio)](../02-arquitectura-software/decisiones/ADR-012-perfiles-publicos-de-negocio-y-personalizacion.md)  
+> **Decisiones de arquitectura:** [Filtros en la vitrina](../../web/src/App.jsx), [ADR-012 (Perfiles de negocio)](../02-arquitectura-software/decisiones/ADR-012-perfiles-publicos-de-negocio-y-personalizacion.md)<br>
 > **Estado:** Implementado y verificado en producción y entorno local  
 > **Fecha:** 13 de Noviembre de 2026  
 

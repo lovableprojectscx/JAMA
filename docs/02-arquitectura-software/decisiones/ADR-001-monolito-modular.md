@@ -9,8 +9,8 @@ El MVP opera en una sola ciudad (Huamanga), con un solo desarrollador y un presu
 ## Decisión
 Construir un **monolito modular** con estilo **cliente-servidor**:
 - Un único backend desplegable (Node.js + Express) que expone una API REST.
-- Por dentro, el backend se divide en módulos con límites claros: **Acceso, Negocios, Ofertas, Pedidos, Reportes y Moderación**.
-- Un módulo no accede a las tablas de otro: se comunica a través de sus casos de uso.
+- Por dentro, el backend se divide en módulos con límites claros: **Acceso, Negocios, Ofertas y Pedidos**. Reportes y Moderación son capacidades previstas como módulos futuros. Actualmente Pedidos calcula métricas y Negocios gestiona suspensiones.
+- Los cambios de estado entre módulos pasan por sus casos de uso. La consulta administrativa de Pedidos combina tablas de Negocios y Ofertas en modo lectura. Esta excepción acopla los esquemas.
 - La **ciudad** es un dato del dominio, no un despliegue separado (DA07).
 
 ## Alternativas consideradas

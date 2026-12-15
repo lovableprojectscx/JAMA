@@ -2,7 +2,7 @@
 
 > **Requisito funcional:** [RF02 (Filtrar ofertas por categoría)](../01-analisis-de-sistema/03-requisitos-funcionales.md)  
 > **Historia de usuario:** [HU02 (Filtrar ofertas por categoría)](../01-analisis-de-sistema/02-historias-del-usuario.md)  
-> **Decisión arquitectónica:** [ADR-003 (Filtros en cliente para el MVP)](../02-arquitectura-software/decisiones/ADR-003-filtros-en-cliente.md)  
+> **Decisión arquitectónica:** [Filtros en la vitrina](../../web/src/App.jsx)<br>
 > **Estado:** En ejecución  
 > **Fecha:** 13 de Noviembre de 2026  
 

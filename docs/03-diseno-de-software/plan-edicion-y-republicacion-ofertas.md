@@ -2,7 +2,7 @@
 
 > **Requisitos funcionales relacionados:** [RF08 (Crear oferta)](../01-analisis-de-sistema/03-requisitos-funcionales.md), [RF09 (Gestionar ofertas: editar, pausar, finalizar)](../01-analisis-de-sistema/03-requisitos-funcionales.md), [RF10 (Finalizar ofertas)](../01-analisis-de-sistema/03-requisitos-funcionales.md)  
 > **Historias de usuario:** [HU07 (Publicar oferta)](../01-analisis-de-sistema/02-historias-del-usuario.md), [HU08 (Gestionar ofertas)](../01-analisis-de-sistema/02-historias-del-usuario.md)  
-> **Decisiones de arquitectura:** [ADR-001 (Monolito modular)](../02-arquitectura-software/decisiones/ADR-001-monolito-modular.md), [ADR-002 (Clean Architecture)](../02-arquitectura-software/decisiones/ADR-002-clean-architecture.md), [ADR-003 (Transacciones PostgreSQL)](../02-arquitectura-software/decisiones/ADR-003-postgresql-transacciones-y-bloqueos.md)  
+> **Decisiones de arquitectura:** [ADR-001 (Monolito modular)](../02-arquitectura-software/decisiones/ADR-001-monolito-modular.md), [ADR-002 (Clean Architecture)](../02-arquitectura-software/decisiones/ADR-002-clean-architecture.md), [ADR-003 (Transacciones PostgreSQL)](../02-arquitectura-software/decisiones/ADR-003-postgresql-transacciones.md)<br>
 > **Estado:** Implementado y verificado en producción y entorno local  
 > **Fecha:** 13 de Noviembre de 2026  
 

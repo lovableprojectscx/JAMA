@@ -1,0 +1,26 @@
+> web@0.0.0 test
+> node --test "tests/*.test.js"
+
+✔ aMinutos y desdeMinutos convierten y acotan correctamente (1.2014ms)
+✔ generarOpcionesHora genera 48 intervalos de 30 minutos (0.5127ms)
+✔ opcionesHoraLimiteHoy devuelve solo horas futuras y cae en 23:59 cerca de medianoche (3.1214ms)
+✔ horaLimitePorDefecto usa 21:00 antes de las 19:30 y suma 2h después (0.1792ms)
+✔ presetsElaboracionHoy y presetsRecojoHoy respetan la hora actual (0.3579ms)
+✔ hhmmAFechaHoyIso e isoAHhmm hacen roundtrip consistente en hora local (0.3368ms)
+✔ calcularDashboardAdmin calcula KPIs globales, conversión, CO2e y liquidaciones ordenadas (1.7684ms)
+✔ calcularDashboardAdmin filtra correctamente por período hoy (1.7148ms)
+✔ generarCsvPedidos y generarCsvLiquidaciones incluyen BOM UTF-8 y escapan comas (2.8252ms)
+✔ calcularDashboardAdmin separa liquidaciones pendientes de pagadas (1.268ms)
+✔ ordenarOfertas ordena por mayor descuento, menor precio y cierra pronto sin mutar original (2.0875ms)
+✔ calcularTiempoRestante formatea MM:SS correctamente y detecta vencimiento (1.5547ms)
+✔ guardarReservaActiva y leerReservaActiva persisten y recuperan reserva vigente (0.9362ms)
+✔ leerReservaActiva limpia automáticamente una reserva expirada (0.2236ms)
+✔ limpiarReservaActiva elimina manualmente el registro y maneja JSON corrupto sin lanzar error (0.9185ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.1384

@@ -1,0 +1,23 @@
+✔ ADR-013: 50 códigos y 3 unidades permiten exactamente 3 ventas al validar pagos simultáneos (1234.9285ms)
+✔ RN-10: un negocio no puede confirmar el código de otro negocio (403 para todo comercio) (524.1771ms)
+✔ ADR-013: incluso el dueño requiere que JAMA confirme el pago (35.4051ms)
+✔ un código inexistente también responde 404 (5.23ms)
+✔ GET /negocios/me/ofertas: negocio B no ve las ofertas de negocio A (19.8298ms)
+✔ PATCH /negocios/me/ofertas/:id: negocio B no puede pausar una oferta de negocio A (404, no 403) (17.8585ms)
+✔ PATCH /negocios/me/ofertas/:id: el dueño sí puede pausar su propia oferta (11.5846ms)
+✔ GET /negocios/me/pedidos: negocio B no ve los códigos reservados de negocio A (31.9127ms)
+✔ solo el listado público declara cinco segundos de caché compartida (528.322ms)
+✔ PENDIENTE: su oferta no aparece en la vitrina y el detalle responde 404 (85.097ms)
+✔ RECHAZADO: su oferta no aparece en la vitrina y el detalle responde 404 (44.9193ms)
+✔ SUSPENDIDO: su oferta no aparece en la vitrina y el detalle responde 404 (36.5107ms)
+✔ SUSPENDIDO: no se puede pedir su oferta y el stock no se toca (18.0809ms)
+✔ PENDIENTE con un token: publicar responde 403 NEGOCIO_PENDIENTE y no crea la oferta (47.9327ms)
+✔ Detrás del proxy de Vercel, el límite por IP cuenta a cada cliente por separado (70.5246ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2623.894

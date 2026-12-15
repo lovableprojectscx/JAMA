@@ -1,0 +1,24 @@
+BEGIN
+SELECT 1
+INSERT 0 50000
+ANALYZE
+ filas
+-------
+ 50072
+(1 row)
+
+                                                           QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------
+ LockRows  (cost=0.29..8.32 rows=1 width=139) (actual time=0.065..0.066 rows=1.00 loops=1)
+   Buffers: shared hit=2 read=2 dirtied=1
+   ->  Index Scan using ofertas_pkey on ofertas  (cost=0.29..8.31 rows=1 width=139) (actual time=0.058..0.058 rows=1.00 loops=1)
+         Index Cond: (id = 'b7729d0c-9182-431b-be12-705cd9b83703'::uuid)
+         Index Searches: 1
+         Buffers: shared hit=1 read=2
+ Planning:
+   Buffers: shared hit=45 read=2
+ Planning Time: 0.356 ms
+ Execution Time: 0.124 ms
+(10 rows)
+
+ROLLBACK

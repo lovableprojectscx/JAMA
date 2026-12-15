@@ -1,4 +1,4 @@
-# ADR-003: PostgreSQL con transacción y bloqueo de fila para las reservas
+# ADR-003: PostgreSQL con transacción y bloqueo de fila para confirmar ventas
 
 - **Estado:** Aceptada
 - **Drivers:** DA02 (sin sobreventa), AC02 (consistencia)
@@ -8,8 +8,9 @@ Una oferta de cierre tiene pocas unidades (por ejemplo, 3 tortas) y se concentra
 
 ## Decisión
 - Usar **PostgreSQL** como base de datos (también es una restricción del curso, RC05).
-- El caso de uso `PedirOferta` se ejecuta dentro de una **unidad de trabajo** (transacción). El repositorio usa `SELECT … FOR UPDATE` sobre la fila de la oferta, valida que tenga stock y esté vigente, descuenta una unidad y crea el código de canje antes del `COMMIT`.
-- Además, la base de datos tiene la restricción `CHECK (stock_disponible >= 0)` como segunda defensa.
+- Según ADR-013, `PedirOferta` verifica vigencia y disponibilidad. El código dura 30 minutos y no aparta stock. Las lecturas reutilizan la conexión de la transacción.
+- Al validar el pago, `ResolverPedido` bloquea el código y luego la oferta mediante `SELECT … FOR UPDATE`. Descuenta una unidad y registra la venta dentro de la misma transacción.
+- PostgreSQL exige `CHECK (stock >= 0)`.
 - El caso de uso depende del puerto `UnidadDeTrabajo`, no de `pg` directamente (ADR-002).
 
 ## Alternativas consideradas
@@ -20,5 +21,4 @@ Una oferta de cierre tiene pocas unidades (por ejemplo, 3 tortas) y se concentra
 | Bloqueo optimista con versión | Es válido, pero obliga a reintentar en la hora de mayor carga; el bloqueo de fila es más simple para este volumen. |
 
 ## Consecuencias
-- ✅ Cero sobreventas garantizadas por la base de datos (medida de AC02).
-- ⚠️ Los pedidos sobre una misma oferta se procesan uno tras otro. Con pocas unidades por oferta, la espera es de milisegundos.
+La prueba local con 50 códigos y tres unidades registró tres ventas y 47 rechazos por agotamiento. Los códigos pendientes vencen sin reponer stock. Dos clientes podrían transferir dinero antes de la última confirmación. La conciliación de ese pago externo queda fuera de la transacción SQL.

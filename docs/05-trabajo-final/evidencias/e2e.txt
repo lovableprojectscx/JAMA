@@ -1,0 +1,4 @@
+pc 1366 820 HTTP 201 · código visible · RESERVADO · stock 3
+movil 390 844 HTTP 201 · código visible · RESERVADO · stock 3
+Cache-Control public, max-age=0, s-maxage=5, must-revalidate
+k6 completado

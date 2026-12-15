@@ -1,16 +1,14 @@
-# React + Vite
+# Aplicación web de JAMA
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+[Inicio](../README.md) · [Instalación local](../docs/05-trabajo-final/ejecucion.md) · [Capturas](../capturas/README.md)
 
-Currently, two official plugins are available:
+La aplicación usa React y Vite. El [cliente HTTP](src/api.js) obtiene la URL de la API desde `VITE_API_URL`. Las variables con prefijo `VITE_` son públicas.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Ruta | Uso | Código |
+| --- | --- | --- |
+| `/` y `/catalogo` | Consulta de ofertas | [Vitrina](src/App.jsx) |
+| `/t/:slug` | Perfil público del comercio | [Tienda](src/tienda/PerfilTienda.jsx) |
+| `/panel` | Gestión de ofertas y perfil del comercio | [Panel](src/panel/) |
+| `/admin` | Aprobación de negocios y validación de pagos | [Administración](src/admin/AdminPanel.jsx) |
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+El [modal de reserva](src/components/ModalReservaConcierge.jsx) presenta los pasos de pago y recojo. Las [pruebas de interfaz](tests/) cubren horarios, ordenamiento, métricas y persistencia de la reserva.
