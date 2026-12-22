@@ -75,7 +75,10 @@ export class OfertasController {
     try {
       const ofertas = await this.listarOfertasVigentes.ejecutar();
       const ahora = this.reloj.ahora();
-      return res.status(200).json(ofertas.map((oferta) => serializarOferta(oferta, ahora)));
+      const catalogo = ofertas.map((oferta) => serializarOferta(oferta, ahora));
+      // Solo el catálogo público. El pedido siempre revalida disponibilidad en PostgreSQL.
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=5, must-revalidate');
+      return res.status(200).json(catalogo);
     } catch (error) {
       return next(error);
     }

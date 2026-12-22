@@ -7,6 +7,14 @@ const { Pool } = pg;
 export function poolDePruebas() {
   const connectionString =
     process.env.DATABASE_URL_TEST ?? 'postgresql://postgres:postgres@localhost:5432/jama_test';
+  const destino = new URL(connectionString);
+  if (process.env.DATABASE_URL) {
+    const principal = new URL(process.env.DATABASE_URL);
+    if (principal.host === destino.host && principal.pathname === destino.pathname &&
+        !/(_test|_pruebas)$/.test(destino.pathname)) {
+      throw new Error('Usa una base de pruebas aislada de DATABASE_URL.');
+    }
+  }
   return new Pool({ connectionString });
 }
 
@@ -31,8 +39,8 @@ function whatsappUnico() {
 export async function crearNegocioDePrueba(pool, overrides = {}) {
   const passwordHash = await bcrypt.hash(overrides.password ?? 'demo1234', 4);
   const { rows } = await pool.query(
-    `INSERT INTO negocios (nombre, email, password_hash, whatsapp, yape, direccion, estado, motivo_estado)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    `INSERT INTO negocios (nombre, email, password_hash, whatsapp, yape, direccion, estado, motivo_estado, slug)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'prueba-' || gen_random_uuid()::text)
      RETURNING id, nombre, email, whatsapp, estado`,
     [
       overrides.nombre ?? 'Negocio de prueba',

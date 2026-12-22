@@ -116,13 +116,13 @@ export default function TerminosCondiciones() {
             </p>
             <ul>
               <li>
-                Al pulsar <em>"Reservar"</em>, el sistema descuenta de forma atómica una unidad del stock del comercio y genera un <strong>código alfanumérico único de 4 caracteres</strong> (ej. <code>7B9V</code>).
+                Al pulsar <em>"Reservar"</em>, el sistema verifica la disponibilidad y genera un <strong>código alfanumérico único de 4 caracteres</strong> (ej. <code>7B9V</code>).
               </li>
               <li>
                 La reserva tiene una vigencia máxima improrrogable de <strong>treinta (30) minutos</strong> a partir del momento de su emisión.
               </li>
               <li>
-                Transcurrido dicho periodo sin que el cliente se haya presentado en el local físico o coordinado su recojo, el sistema marcará la reserva como <code>EXPIRADO</code> y reintegrará la unidad al inventario disponible para beneficio de otros vecinos.
+                El código por sí solo no aparta una unidad. JAMA descuenta la unidad al confirmar el pago. Si vence el código pendiente, pasa a <code>EXPIRADO</code> sin modificar el inventario.
               </li>
             </ul>
           </article>
