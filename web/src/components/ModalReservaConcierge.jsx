@@ -131,7 +131,7 @@ export default function ModalReservaConcierge({
           <div className="modal-previa__aviso">
             <ShieldCheck size={16} aria-hidden="true" />
             <span>
-              Generarás un código válido por <strong>30 minutos</strong>. Pagas por <strong>Yape a JAMA</strong> (sin comisión) y recoges en tienda.
+              El código dura <strong>30 minutos</strong>. La unidad se descuenta cuando JAMA valida tu pago por <strong>Yape</strong>. Hasta entonces puede agotarse.
             </span>
           </div>
 

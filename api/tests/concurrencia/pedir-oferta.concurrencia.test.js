@@ -21,42 +21,32 @@ after(async () => {
 });
 
 test(
-  '50 pedidos simultáneos sobre 3 unidades de stock: exactamente 3 reservas, 0 sobreventas (ADR-003)',
-  { timeout: 30_000 },
+  'ADR-013: 50 códigos y 3 unidades permiten exactamente 3 ventas al validar pagos simultáneos',
+  { timeout: 30000 },
   async () => {
     const negocio = await crearNegocioDePrueba(pool);
     const oferta = await crearOfertaDePrueba(pool, negocio.id, { stock: 3 });
-
-    const { pedirOferta } = construirPedidosReales(pool);
-
-    const resultados = await Promise.allSettled(
+    const { pedirOferta, resolverPedido } = construirPedidosReales(pool);
+    const pedidos = await Promise.all(
       Array.from({ length: 50 }, () => pedirOferta.ejecutar({ ofertaId: oferta.id }))
     );
+    assert.equal(new Set(pedidos.map(p => p.codigo)).size, 50);
+    const leerStock = async () => (await pool.query(
+      'SELECT stock, estado FROM ofertas WHERE id = $1', [oferta.id]
+    )).rows[0];
+    assert.equal((await leerStock()).stock, 3);
 
-    const exitosos = resultados.filter((r) => r.status === 'fulfilled');
-    const fallidos = resultados.filter((r) => r.status === 'rejected');
-
-    assert.equal(exitosos.length, 3, 'deben reservarse exactamente 3 unidades');
-    assert.equal(fallidos.length, 47, 'las 47 peticiones restantes deben rechazarse');
-    assert.ok(
-      fallidos.every((r) => r.reason instanceof OfertaAgotadaError),
-      'todos los rechazos deben ser por falta de stock'
-    );
-
-    // Los 3 códigos generados deben ser distintos (sin colisiones).
-    const codigosGenerados = new Set(exitosos.map((r) => r.value.codigo));
-    assert.equal(codigosGenerados.size, 3);
-
-    const { rows: filaOferta } = await pool.query('SELECT stock, estado FROM ofertas WHERE id = $1', [
-      oferta.id,
-    ]);
-    assert.equal(filaOferta[0].stock, 0, 'el stock final en la base de datos debe ser 0');
-    assert.equal(filaOferta[0].estado, 'AGOTADA');
-
-    const { rows: codigosReservados } = await pool.query(
-      `SELECT codigo FROM codigos_canje WHERE oferta_id = $1 AND estado = 'RESERVADO'`,
+    const resultados = await Promise.allSettled(pedidos.map(({ codigo }) =>
+      resolverPedido.ejecutar({ codigo, concretado: true, esAdmin: true })
+    ));
+    const fallidos = resultados.filter(r => r.status === 'rejected');
+    assert.equal(fallidos.length, 47);
+    for (const fallo of fallidos) assert.ok(fallo.reason instanceof OfertaAgotadaError, fallo.reason);
+    assert.deepEqual(await leerStock(), { stock: 0, estado: 'AGOTADA' });
+    const { rows } = await pool.query(
+      'SELECT estado, COUNT(*)::int AS total FROM codigos_canje WHERE oferta_id = $1 GROUP BY estado',
       [oferta.id]
     );
-    assert.equal(codigosReservados.length, 3, 'debe haber exactamente 3 códigos RESERVADO en la base de datos');
+    assert.deepEqual(Object.fromEntries(rows.map(r => [r.estado, r.total])), { VENDIDO: 3, RESERVADO: 47 });
   }
 );
