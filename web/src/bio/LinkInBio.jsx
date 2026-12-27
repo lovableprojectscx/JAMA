@@ -23,7 +23,14 @@ export default function LinkInBio() {
       <header className="bio-top">
         <div className="bio-top__inner">
           <a href="/" className="bio-brand" aria-label="Ir al catálogo JAMA">
-            <img src={logoJama} alt="JAMA" className="bio-brand__logo" />
+            <img
+              src={logoJama}
+              alt="JAMA"
+              width="126"
+              height="60"
+              fetchPriority="high"
+              className="bio-brand__logo"
+            />
           </a>
 
           <div className="bio-loc">

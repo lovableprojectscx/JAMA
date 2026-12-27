@@ -60,11 +60,13 @@ test('el dominio y la aplicación no importan express, pg ni otras librerías de
   assert.deepEqual(violaciones, [], `Capas internas con imports prohibidos:\n${violaciones.join('\n')}`);
 });
 
-test('existen las carpetas dominio y aplicación de los 4 módulos del MVP', async () => {
+test('existen las cuatro capas de los 4 módulos del MVP', async () => {
   const modulos = ['acceso', 'negocios', 'ofertas', 'pedidos'];
   for (const modulo of modulos) {
     const rutaModulo = path.join(RAIZ_SRC, 'modulos', modulo);
-    const entradas = await readdir(rutaModulo);
-    assert.ok(entradas.length > 0, `el módulo ${modulo} no tiene archivos`);
+    for (const capa of ['dominio', 'aplicacion', 'infraestructura', 'presentacion']) {
+      const archivos = await listarArchivosJs(path.join(rutaModulo, capa));
+      assert.ok(archivos.length > 0, `${modulo}/${capa} no tiene archivos JS`);
+    }
   }
 });

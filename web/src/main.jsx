@@ -13,8 +13,21 @@ import TerminosCondiciones from './terminos/TerminosCondiciones.jsx';
 import PerfilTienda from './tienda/PerfilTienda.jsx';
 import LinkInBio from './bio/LinkInBio.jsx';
 
+function asignarTituloRuta(path) {
+  if (path === '/catalogo') return 'Catálogo de ofertas · JAMA Huamanga';
+  if (path === '/bio' || path === '/hola' || path === '/links') return 'JAMA · Ofertas de cierre en Huamanga';
+  if (path.startsWith('/admin')) return 'Administración · JAMA';
+  if (path.startsWith('/panel')) return 'Panel de negocio · JAMA';
+  if (path.startsWith('/t/') || path.startsWith('/tienda/')) return 'Tienda aliada · JAMA Huamanga';
+  if (path === '/negocios/registro') return 'Solicitar cuenta de negocio · JAMA';
+  if (path === '/negocios') return 'Para negocios · JAMA Huamanga';
+  if (path === '/terminos' || path === '/terminos-y-condiciones') return 'Términos y condiciones · JAMA';
+  return 'JAMA · Ofertas de cierre en Huamanga';
+}
+
 function enrutar() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  document.title = asignarTituloRuta(path);
 
   if (path === '/catalogo') {
     return <App soloCatalogo />;

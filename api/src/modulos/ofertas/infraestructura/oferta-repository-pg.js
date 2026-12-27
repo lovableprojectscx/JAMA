@@ -59,8 +59,8 @@ export class OfertaRepositoryPg extends OfertaRepository {
     return filaAOferta(rows[0]);
   }
 
-  async obtenerPorId(id) {
-    const { rows } = await this.pool.query('SELECT * FROM ofertas WHERE id = $1', [id]);
+  async obtenerPorId(id, tx) {
+    const { rows } = await (tx ?? this.pool).query('SELECT * FROM ofertas WHERE id = $1', [id]);
     return filaAOferta(rows[0]);
   }
 

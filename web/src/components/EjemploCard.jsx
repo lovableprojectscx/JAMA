@@ -13,12 +13,12 @@ export default function EjemploCard({ ejemplo }) {
     -((recorteFoto.top + recorteFoto.height / 2) / (recorteFoto.width * RATIO_CONTENEDOR) - 0.5) * 100;
 
   return (
-    <article className="ejemplo-card" aria-hidden="true">
+    <article className="ejemplo-card">
       <div className="ejemplo-card__foto-contenedor">
         <img
           className="ejemplo-card__foto"
           src={hojaFotos}
-          alt=""
+          alt={`Ejemplo ilustrativo de ${ejemplo.titulo}`}
           loading="lazy"
           style={{
             width: `${(100 * recorteFoto.sheetAncho) / recorteFoto.width}%`,
@@ -28,6 +28,7 @@ export default function EjemploCard({ ejemplo }) {
           }}
         />
         <div className="oferta-card__badges-flotantes">
+          <span className="ejemplo-card__demo-pill">DEMO · Ilustrativo</span>
           <span className="oferta-card__descuento-pill">-{ejemplo.porcentajeDescuento}%</span>
           <span className="ejemplo-card__cat-pill">{ejemplo.categoria}</span>
         </div>
@@ -39,7 +40,7 @@ export default function EjemploCard({ ejemplo }) {
           <span className="ejemplo-card__precio-oferta">{formatearPrecio(ejemplo.precioOferta)}</span>
           <span className="ejemplo-card__precio-carta">{formatearPrecio(ejemplo.precioCarta)}</span>
         </div>
-        <p className="ejemplo-card__etiqueta">Ejemplo · foto ilustrativa</p>
+        <p className="ejemplo-card__etiqueta">Vista previa de ejemplo · no disponible para compra</p>
       </div>
     </article>
   );

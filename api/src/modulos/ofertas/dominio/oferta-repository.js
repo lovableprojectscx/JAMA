@@ -11,7 +11,7 @@ export class OfertaRepository {
   }
 
   // eslint-disable-next-line no-unused-vars
-  async obtenerPorId(id) {
+  async obtenerPorId(id, tx) {
     throw new Error('OfertaRepository.obtenerPorId() no implementado');
   }
 

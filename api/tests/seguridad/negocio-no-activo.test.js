@@ -38,6 +38,15 @@ after(async () => {
   await pool.end();
 });
 
+test('solo el listado público declara cinco segundos de caché compartida', async () => {
+  const lista = await fetch(servidor.url + '/ofertas/vigentes');
+  assert.equal(lista.status, 200);
+  assert.equal(lista.headers.get('cache-control'), 'public, max-age=0, s-maxage=5, must-revalidate');
+  const detalle = await fetch(servidor.url + '/ofertas/00000000-0000-0000-0000-000000000000');
+  assert.equal(detalle.status, 404);
+  assert.equal(detalle.headers.has('cache-control'), false);
+});
+
 for (const estado of ['PENDIENTE', 'RECHAZADO', 'SUSPENDIDO']) {
   test(`${estado}: su oferta no aparece en la vitrina y el detalle responde 404`, async () => {
     const activo = await crearNegocioDePrueba(pool);
