@@ -335,7 +335,7 @@ export default function RegistroNegocio() {
                     id="reg-direccion"
                     className={`registro-campo__input ${errores.direccion ? 'registro-campo__input--error' : ''}`}
                     type="text"
-                    placeholder="Ej. Jr. Bellido 240, Cercado de Huamanga"
+                    placeholder="Ej. Jr. Bellido 240, Cercado"
                     value={formData.direccion}
                     onChange={(e) => handleChange('direccion', e.target.value)}
                     required
@@ -392,7 +392,7 @@ export default function RegistroNegocio() {
                     onChange={(e) => handleChange('declaracionAceptada', e.target.checked)}
                   />
                   <label htmlFor="reg-declaracion">
-                    <strong>Compromiso de calidad (RC08):</strong> Declaro que solo publicaré productos
+                    <strong>Compromiso de calidad:</strong> Declaro que solo publicaré productos
                     del día, frescos, aptos para el consumo humano y dentro de su fecha de vencimiento,
                     conforme a los <a href="/terminos" target="_blank" rel="noopener noreferrer">Términos y Condiciones</a>.
                   </label>

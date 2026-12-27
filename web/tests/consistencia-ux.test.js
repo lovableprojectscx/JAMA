@@ -15,6 +15,7 @@ describe('Etapa 29 · Consistencia UX, ADR-013 y cero siglas internas', () => {
   it('no expone siglas internas de ingeniería en pantallas públicas', () => {
     const pantallas = [
       'negocios/NegociosLanding.jsx',
+      'negocios/RegistroNegocio.jsx',
       'terminos/TerminosCondiciones.jsx',
       'components/Hero.jsx',
       'components/ComoFunciona.jsx',

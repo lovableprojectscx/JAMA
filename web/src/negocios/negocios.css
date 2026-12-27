@@ -598,7 +598,15 @@
 
 .registro-fila-doble {
   display: flex;
-  gap: 12px;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 520px) {
+  .registro-fila-doble {
+    flex-direction: row;
+    gap: 12px;
+  }
 }
 
 .registro-fila-doble .registro-campo {
@@ -724,7 +732,21 @@
 
   .negocios-hero__acciones {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: center;
+    gap: 12px 14px;
+  }
+
+  .negocios-hero__acciones .negocios-btn-primario,
+  .negocios-hero__acciones .negocios-btn-wa {
+    width: auto;
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .negocios-hero__acciones .negocios-btn-secundario {
+    flex-basis: 100%;
+    margin-top: 2px;
   }
 
   .negocios-beneficios-grid {
