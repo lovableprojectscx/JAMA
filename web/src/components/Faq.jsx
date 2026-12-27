@@ -3,32 +3,32 @@ import { ChevronDown } from 'lucide-react';
 
 const PREGUNTAS = [
   {
-    pregunta: '¿Por qué está a mitad de precio?',
+    pregunta: '¿Por qué tienen entre 30% y 50% de descuento?',
     respuesta:
-      'Las pastelerías hornean fresco hoy y liquidan su lote del día antes de cerrar. Tú ahorras la mitad y ellos evitan desperdicios.',
+      'Los negocios de comida de Huamanga (pastelerías, panaderías, cevicherías y restaurantes) preparan fresco cada día y liquidan sus porciones disponibles antes de cerrar. Tú ahorras y ellos evitan desperdicios.',
   },
   {
     pregunta: '¿Necesito registrarme o poner tarjeta?',
-    respuesta: 'No. Cero registros y cero tarjetas. Apartas tu código gratis en 1 toque.',
+    respuesta: 'No. Cero registros y cero tarjetas. Generas tu código gratis en 1 toque.',
   },
   {
-    pregunta: '¿Cómo y cuándo pago?',
+    pregunta: '¿Cómo y por qué le yapeo a JAMA?',
     respuesta:
-      'Al generar tu código, yapeas el monto exacto a JAMA (sin comisión) y envías tu captura por WhatsApp para asegurar tu ración antes de pasar a recogerla.',
+      'Al generar tu código tienes 30 minutos para yapear el monto exacto a la cuenta oficial de JAMA (sin comisión) y enviar tu captura por el botón automático de WhatsApp. JAMA confirma tu pago, asegura tu porción con la tienda y le liquida el dinero al local. Si justo se agotara la última unidad antes de validar, te devolvemos el 100% por Yape al instante.',
   },
   {
     pregunta: '¿A qué hora y dónde recojo?',
     respuesta:
-      'En el local indicado antes de la hora límite de la oferta. Cada oferta incluye un botón con la ruta exacta en Google Maps.',
+      'En el local indicado dentro de la ventana de recojo que figura en cada oferta (generalmente entre las 5:00 p. m. y 8:00 p. m.). Cada ficha muestra la hora de preparación, la hora límite y la ruta en Google Maps.',
   },
   {
     pregunta: '¿Qué hago con el código de 4 letras?',
-    respuesta: 'Díselo o muéstraselo al encargado al llegar para que te entregue tu pedido reservado.',
+    respuesta: 'Díselo o muéstraselo al encargado al llegar para que te entregue tu pedido confirmado.',
   },
   {
-    pregunta: '¿Tienes un negocio gastronómico en Ayacucho?',
+    pregunta: '¿Tienes un negocio de comida en Ayacucho?',
     respuesta:
-      'Toca "Para negocios" arriba, regístrate en 1 minuto y publica tus lotes de la tarde gratis.',
+      'Toca "Para negocios" arriba, solicita tu cuenta en menos de 2 minutos y publica tus lotes del día sin costo durante el piloto.',
   },
 ];
 

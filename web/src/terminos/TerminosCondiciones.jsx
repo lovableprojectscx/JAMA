@@ -30,7 +30,7 @@ export default function TerminosCondiciones() {
             Reglas de uso de la plataforma, compromiso de inocuidad alimentaria y políticas de reserva para consumidores y comercios en Huamanga, Ayacucho.
           </p>
           <span className="terminos-actualizacion">
-            Última actualización: 23 de octubre de 2026 · Conforme a la Ley N° 29571 del Perú
+            Última actualización: 27 de diciembre de 2026 · Conforme a la Ley N° 29571 del Perú
           </span>
         </div>
 
@@ -42,7 +42,7 @@ export default function TerminosCondiciones() {
             </div>
             <h3>Plataforma de Enlace</h3>
             <p>
-              JAMA es un intermediario digital que conecta usuarios con pastelerías y panaderías locales. No elabora ni manipula alimentos.
+              JAMA conecta a compradores con negocios de comida locales de Huamanga (pastelerías, panaderías, cevicherías y restaurantes). No elabora ni manipula alimentos.
             </p>
           </div>
 
@@ -52,7 +52,7 @@ export default function TerminosCondiciones() {
             </div>
             <h3>Garantía e Inocuidad</h3>
             <p>
-              Cada negocio afiliado asume la responsabilidad sanitaria legal exclusiva sobre la frescura e higiene de sus productos.
+              Cada negocio afiliado asume la responsabilidad sanitaria legal exclusiva sobre la frescura e higiene de sus productos del día.
             </p>
           </div>
 
@@ -60,9 +60,9 @@ export default function TerminosCondiciones() {
             <div className="terminos-card-resumen__icono">
               <Clock size={20} aria-hidden="true" />
             </div>
-            <h3>Reserva a 30 Minutos</h3>
+            <h3>Pago Seguro con Yape</h3>
             <p>
-              Apartas gratis en 1 toque. Tienes 30 minutos de reserva garantizada y pagas directo al recoger con Yape o efectivo.
+              Generas tu código sin registro, yapeas a JAMA sin comisión dentro de 30 minutos y recoges tu pedido asegurado en tienda.
             </p>
           </div>
         </section>
@@ -76,7 +76,7 @@ export default function TerminosCondiciones() {
               <h2 className="terminos-articulo__titulo">Naturaleza del Servicio e Intermediación Tecnológica</h2>
             </div>
             <p>
-              <strong>JAMA</strong> opera como una plataforma tecnológica de intermediación digital cuyo propósito es combatir el desperdicio de alimentos y dinamizar la economía local en la ciudad de Huamanga (Ayacucho), conectando a consumidores con establecimientos gastronómicos independientes (panaderías, pastelerías, cafeterías y afines).
+              <strong>JAMA</strong> opera como una plataforma tecnológica de intermediación digital cuyo propósito es reducir el desperdicio de alimentos y dinamizar la economía local en el distrito de Huamanga (Ayacucho), conectando a consumidores con establecimientos gastronómicos independientes (pastelerías, panaderías, cevicherías, cafeterías y restaurantes).
             </p>
             <p className="terminos-destacado">
               JAMA no actúa como restaurante, panificadora, empresa de catering ni servicio de delivery. JAMA no prepara, envasa, cocina, manipula, almacena ni transporta productos alimenticios.
@@ -94,13 +94,13 @@ export default function TerminosCondiciones() {
             </p>
             <ul>
               <li>
-                <strong>Responsabilidad exclusiva del comercio:</strong> El establecimiento gastronómico que publica la oferta es el único responsable legal y sanitario de la calidad, higiene, inocuidad, ingredientes, aptitud para consumo humano y fecha de caducidad del producto.
+                <strong>Responsabilidad exclusiva del comercio:</strong> El establecimiento gastronómico que publica la oferta es el único responsable legal y sanitario de la calidad, higiene, inocuidad, ingredientes, refrigeración, aptitud para consumo humano y fecha de caducidad del producto.
               </li>
               <li>
-                <strong>Compromiso obligatorio de frescura (RC08):</strong> Todo negocio afiliado suscribe una declaración jurada garantizando que las ofertas publicadas corresponden a lotes frescos elaborados durante el día y aptos para su consumo inmediato.
+                <strong>Compromiso obligatorio de frescura:</strong> Todo negocio afiliado garantiza que las ofertas publicadas corresponden únicamente a lotes frescos elaborados durante el día y aptos para su consumo inmediato.
               </li>
               <li>
-                <strong>Alérgenos e ingredientes:</strong> Es deber del usuario consultar directamente con el personal del establecimiento respecto a ingredientes específicos o posibles alérgenos (gluten, lactosa, frutos secos, etc.) antes de concretar el consumo.
+                <strong>Alérgenos e ingredientes:</strong> Es deber del usuario consultar directamente con el personal del establecimiento respecto a ingredientes específicos o posibles alérgenos (gluten, lactosa, frutos secos, mariscos, etc.) antes de concretar el consumo.
               </li>
             </ul>
           </article>
@@ -119,10 +119,10 @@ export default function TerminosCondiciones() {
                 Al pulsar <em>"Reservar"</em>, el sistema verifica la disponibilidad y genera un <strong>código alfanumérico único de 4 caracteres</strong> (ej. <code>7B9V</code>).
               </li>
               <li>
-                La reserva tiene una vigencia máxima improrrogable de <strong>treinta (30) minutos</strong> a partir del momento de su emisión.
+                El código tiene una vigencia máxima improrrogable de <strong>treinta (30) minutos</strong> a partir del momento de su emisión para enviar el comprobante de pago por WhatsApp.
               </li>
               <li>
-                El código por sí solo no aparta una unidad. JAMA descuenta la unidad al confirmar el pago. Si vence el código pendiente, pasa a <code>EXPIRADO</code> sin modificar el inventario.
+                El código por sí solo no bloquea el stock de forma definitiva. JAMA descuenta la unidad al validar el pago Yape y emite la orden de recojo al comercio. Si vence el plazo sin validación, el código pasa a estado vencido sin afectar el inventario.
               </li>
             </ul>
           </article>
@@ -134,10 +134,10 @@ export default function TerminosCondiciones() {
               <h2 className="terminos-articulo__titulo">Precios, Descuentos y Congelamiento de Tramos Horarios</h2>
             </div>
             <p>
-              Los precios de carta y precios de oferta son fijados libre y autónomamente por los establecimientos afiliados, debiendo cumplir siempre con la condición de que el precio de oferta sea estrictamente menor al precio regular de carta (RN-01).
+              Los precios de carta y los precios de oferta (habitualmente entre 30% y 50% de descuento) son fijados libre y autónomamente por los establecimientos afiliados, debiendo cumplir siempre con la condición de que el precio de oferta sea estrictamente menor al precio regular de carta.
             </p>
             <p>
-              En ofertas que aplican <strong>tramos de precios decrecientes por hora (RN-11)</strong>, el precio legal exigible al momento del recojo es exactamente el precio vigente en el segundo en que el usuario generó su código de reserva. Si el precio baja con posterioridad a la reserva, el código conserva el monto acordado.
+              En ofertas que aplican <strong>tramos de precios decrecientes por hora</strong>, el monto exigible para el pedido es exactamente el precio vigente en el segundo en que el usuario generó su código de reserva. Si el precio baja con posterioridad a la reserva, el código conserva el monto acordado.
             </p>
           </article>
 
@@ -145,13 +145,13 @@ export default function TerminosCondiciones() {
           <article className="terminos-articulo">
             <div className="terminos-articulo__encabezado">
               <span className="terminos-articulo__numero">ART. 05</span>
-              <h2 className="terminos-articulo__titulo">Modalidad de Pago y Ausencia de Comisiones al Usuario</h2>
+              <h2 className="terminos-articulo__titulo">Modalidad de Pago Centralizado (Yape) y Ausencia de Comisiones</h2>
             </div>
             <p>
-              El uso de JAMA para los consumidores es <strong>100% gratuito</strong>. JAMA no cobra comisiones de servicio al cliente ni exige el registro de tarjetas de crédito o débito en su plataforma.
+              El uso de JAMA para los consumidores es <strong>100% gratuito</strong>. JAMA no cobra comisiones adicionales al cliente ni exige el registro de tarjetas de crédito o débito en la plataforma.
             </p>
             <p>
-              El pago se efectúa de manera directa entre el consumidor y el comercio al momento del recojo en tienda, mediante los métodos habilitados por el local (billeteras digitales <strong>Yape</strong> o <strong>Plin</strong>, o dinero en efectivo).
+              Durante la etapa operativa en Huamanga, el pago se realiza de manera centralizada mediante transferencia <strong>Yape</strong> a la cuenta oficial de JAMA indicada en el modal de reserva, remitiendo la constancia por WhatsApp. Una vez validado el abono, JAMA confirma la entrega al local y liquida el monto recaudado directamente al comercio afiliado sin costo durante el piloto.
             </p>
           </article>
 
@@ -159,13 +159,13 @@ export default function TerminosCondiciones() {
           <article className="terminos-articulo">
             <div className="terminos-articulo__encabezado">
               <span className="terminos-articulo__numero">ART. 06</span>
-              <h2 className="terminos-articulo__titulo">Inspección en Mostrador y Desistimiento sin Penalidad</h2>
+              <h2 className="terminos-articulo__titulo">Verificación en Mostrador y Garantía de Devolución</h2>
             </div>
             <p>
-              Todo consumidor tiene el derecho de inspeccionar visualmente el estado del producto empaquetado en el mostrador del establecimiento antes de efectuar el pago.
+              Si la última unidad de una oferta se agotara antes de validar el comprobante de pago enviado por el comprador, JAMA realizará la <strong>devolución íntegra (100%) del monto yapeado</strong> a la misma cuenta de origen de forma inmediata.
             </p>
             <p>
-              Si el producto no coincide con la descripción o no satisface las condiciones de frescura esperadas, el usuario puede <strong>desistir de la transacción en ese mismo instante sin penalidad alguna</strong>. En tal caso, el negocio registrará el pedido como <em>"No concretado"</em> en su panel.
+              Asimismo, al momento del recojo en tienda, el consumidor puede verificar el estado del producto empaquetado. Si el producto no coincide con la ficha publicada o no cumple condiciones de frescura del día, el usuario puede reportarlo al WhatsApp oficial de soporte JAMA para gestionar el reemplazo o reembolso sin penalidad.
             </p>
           </article>
 

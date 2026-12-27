@@ -2,8 +2,8 @@ import { ArrowRight, CalendarCheck, BadgePercent, ShieldCheck } from 'lucide-rea
 import heroImg from '../assets/jama-hero.webp';
 
 const INSIGNIAS = [
-  { Icono: CalendarCheck, texto: 'Horneado hoy' },
-  { Icono: BadgePercent, texto: '50% a 70% menos' },
+  { Icono: CalendarCheck, texto: 'Preparado hoy' },
+  { Icono: BadgePercent, texto: '30% a 50% menos' },
   { Icono: ShieldCheck, texto: 'Yape sin comisión' },
 ];
 
@@ -19,10 +19,10 @@ export default function Hero({ onVerOfertas }) {
           <h1 className="hero__titulo">
             Lo rico del centro,
             <br />
-            a <span className="hero__destacado">mitad de precio</span>
+            hasta <span className="hero__destacado">50% menos</span>
           </h1>
           <p className="hero__subtitulo">
-            Locales de Huamanga liquidan su lote fresco del día. Reservas sin registro, yapeas a JAMA y recoges con tu código.
+            Pastelerías, panaderías y negocios de comida de Huamanga liquidan sus porciones frescas del día. Reservas sin registro, yapeas a JAMA sin comisión y recoges con tu código.
           </p>
           <button type="button" className="hero__boton press" onClick={onVerOfertas}>
             Ver ofertas de hoy <ArrowRight aria-hidden="true" />

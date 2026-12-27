@@ -184,7 +184,7 @@ export default function App({ soloCatalogo = false }) {
           </div>
           <h2 className="seccion__titulo">{soloCatalogo ? 'Catálogo de Ofertas' : 'La JAMA de hoy'}</h2>
           <p className="seccion__bajada">
-            Excedentes frescos de locales del Centro de Huamanga a mitad de precio.
+            Excedentes frescos de locales del Centro de Huamanga con 30% a 50% de descuento.
           </p>
         </div>
 
@@ -195,7 +195,7 @@ export default function App({ soloCatalogo = false }) {
               <input
                 type="search"
                 className="catalogo-buscador__input"
-                placeholder="Buscar oferta o tienda (ej. pan, pollo, pizza)..."
+                placeholder="Buscar torta, pan, comida..."
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 aria-label="Buscar ofertas en el catálogo"
@@ -244,11 +244,21 @@ export default function App({ soloCatalogo = false }) {
               <span className="filtro-vacio__icono">🍽️</span>
               <h3 className="filtro-vacio__titulo">Aún no hay ofertas publicadas hoy</h3>
               <p className="filtro-vacio__desc">
-                Los comercios de Huamanga publican sus excedentes frescos entre las 5:00 p.m. y 8:00 p.m.
+                Los negocios de comida de Huamanga publican sus lotes frescos del día entre las 5:00 p. m. y 8:00 p. m. Únete al grupo de WhatsApp para recibir el aviso apenas salgan.
               </p>
-              <a href="/" className="filtro-vacio__btn press">
-                Ver cómo funciona JAMA
-              </a>
+              <div className="filtro-vacio__acciones">
+                <a
+                  href={ENLACES_JAMA.grupoWhatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="filtro-vacio__btn filtro-vacio__btn--wa press"
+                >
+                  Avísame por WhatsApp cuando publiquen
+                </a>
+                <a href="/" className="filtro-vacio__btn filtro-vacio__btn--sec press">
+                  Ver cómo funciona JAMA
+                </a>
+              </div>
             </div>
           ) : (
             <EjemplosIlustrativos />

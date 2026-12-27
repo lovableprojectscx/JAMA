@@ -75,6 +75,18 @@
   width: 100%;
 }
 
+.panel-login__marca {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.panel-login__logo {
+  display: block;
+  width: 110px;
+  height: auto;
+}
+
 .panel-login__titulo {
   font-size: 26px;
   font-weight: 900;
@@ -379,6 +391,69 @@
   background: #fdf5d6;
   color: #7a5e0b;
   border: 1px solid #f2dda0;
+}
+
+.panel-campo__clave-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.panel-campo__input--con-icono {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.panel-campo__toggle-clave {
+  position: absolute;
+  right: 8px;
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: var(--gris-texto);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.panel-campo__toggle-clave:hover {
+  color: var(--azul-marino);
+  background: rgba(30, 43, 77, 0.06);
+}
+
+.panel-login__ayuda-clave {
+  text-align: right;
+  margin-top: -8px;
+}
+
+.panel-login__ayuda-clave a {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--azul-marino);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.panel-login__soporte-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.panel-login__soporte-wa:hover {
+  background: #bbf7d0;
 }
 
 .panel-login__pie {

@@ -4,17 +4,17 @@ const PASOS = [
   {
     Icono: Search,
     titulo: 'Elige tu antojo',
-    descripcion: 'Lotes frescos de pastelerías al 50% o más.',
+    descripcion: 'Postres, panes y platos frescos del día con 30% a 50% de descuento.',
   },
   {
     Icono: ShoppingBag,
     titulo: 'Aparta en 1 toque',
-    descripcion: 'Sin registro ni tarjeta. Recibes tu código al instante.',
+    descripcion: 'Sin registro ni tarjeta. Recibes tu código de 4 letras válido por 30 minutos.',
   },
   {
     Icono: MapPin,
     titulo: 'Yapea y recoge',
-    descripcion: 'Yapeas a JAMA, envías tu constancia por WhatsApp y recoges con tu código.',
+    descripcion: 'Yapeas el monto exacto a JAMA sin comisión, envías tu captura por WhatsApp y recoges en el local.',
   },
 ];
 
